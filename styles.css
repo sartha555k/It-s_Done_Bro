@@ -307,3 +307,39 @@ small { @apply text-muted; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   .login-preview-slide:not([inert]) { animation: none; }
 }
+
+/* The outgoing view opens onto the navy layer before the incoming view expands. */
+@property --page-iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition {
+    background: var(--color-navy) conic-gradient(#23326b 25%, transparent 0 50%, #23326b 0 75%, transparent 0) 50% / 8px 8px;
+  }
+
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+  ::view-transition-old(root) {
+    mask-image: radial-gradient(circle at center, transparent max(0px, calc(var(--page-iris) - 2px)), black calc(var(--page-iris) + 2px));
+    animation: cover-page 230ms steps(11, end) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: uncover-page 290ms steps(15, end) 230ms both;
+  }
+}
+
+@keyframes cover-page {
+  from { --page-iris: 0px; filter: blur(0); }
+  to { --page-iris: 150vmax; filter: blur(5px); }
+}
+
+@keyframes uncover-page {
+  from { clip-path: circle(0 at center); filter: blur(5px); }
+  to { clip-path: circle(150vmax at center); filter: blur(0); }
+}

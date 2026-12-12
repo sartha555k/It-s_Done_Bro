@@ -1,6 +1,15 @@
 import { siteName, stories } from './stories.mjs';
 
 const $ = selector => document.querySelector(selector);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function changeView(update) {
+  if (reduceMotion.matches || !document.startViewTransition) {
+    update();
+    return;
+  }
+  document.startViewTransition(update);
+}
 const element = (tag, copy, className) => {
   const node = document.createElement(tag);
   if (copy) node.textContent = copy;
@@ -115,7 +124,6 @@ function setupLoginCarousel(login) {
   const slides = Array.from(track.children);
   const dots = Array.from(controls.querySelectorAll('[data-preview-index]'));
   const rotation = $('#preview-rotation');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let currentSlide = 0;
   let timer;
   let autoplay = !reduceMotion.matches;
@@ -210,14 +218,16 @@ if (dashboard) {
 
   function enterJournal(name) {
     if (!store('reader', name) || !store('demo-session', true)) return;
-    updateProfileLabel();
-    showDashboard(true);
-    const anchor = document.getElementById(location.hash.slice(1));
-    if (anchor && dashboard.contains(anchor)) anchor.scrollIntoView();
-    else {
-      window.scrollTo(0, 0);
-      $('#room-title').focus({ preventScroll: true });
-    }
+    changeView(() => {
+      updateProfileLabel();
+      showDashboard(true);
+      const anchor = document.getElementById(location.hash.slice(1));
+      if (anchor && dashboard.contains(anchor)) anchor.scrollIntoView();
+      else {
+        window.scrollTo(0, 0);
+        $('#room-title').focus({ preventScroll: true });
+      }
+    });
   }
 
   $('#demo-login-form').addEventListener('submit', event => {
@@ -230,12 +240,26 @@ if (dashboard) {
   });
   $('#demo-sign-out').addEventListener('click', () => {
     if (!store('demo-session', false)) return;
-    history.replaceState(null, '', location.pathname + location.search);
-    showDashboard(false);
-    window.scrollTo(0, 0);
-    loginUsername.focus();
+    changeView(() => {
+      history.replaceState(null, '', location.pathname + location.search);
+      showDashboard(false);
+      window.scrollTo(0, 0);
+      loginUsername.focus();
+    });
   });
   showDashboard(read('demo-session', false));
+
+  for (const link of dashboard.querySelectorAll('.dashboard-nav a[href^="#"]')) {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (reduceMotion.matches || !document.startViewTransition || location.hash === link.hash) return;
+      event.preventDefault();
+      changeView(() => {
+        location.hash = link.hash;
+        document.getElementById(link.hash.slice(1))?.scrollIntoView();
+      });
+    });
+  }
 
   const storyGrid = $('#story-grid');
   const template = storyGrid.firstElementChild;
@@ -268,7 +292,12 @@ if (dashboard) {
     }
     $('#filter-empty').hidden = shown > 0;
   }
-  for (const button of filters) button.addEventListener('click', () => filterStories(button.dataset.filter));
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      changeView(() => filterStories(button.dataset.filter));
+    });
+  }
 }
 
 function syncBookmarks() {
