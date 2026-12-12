@@ -12,7 +12,11 @@ function StoryCard({ story, preview = false }) {
   return (
     <article className="feed-card" data-story-topic={story.topic}>
       <div className="feed-copy min-w-0">
-        <div className="feed-meta"><Topic topic={story.topic} /><span>{story.minutes} min read</span></div>
+        <div className="feed-meta">
+          <Topic topic={story.topic} />
+          <span>{story.minutes} min read</span>
+          <StoryOpinion slug={story.slug} variant={preview ? 'carousel' : 'feed'} />
+        </div>
         <h3><a href={storyPath(story)}>{story.title}</a></h3>
         <p>{story.description}</p>
       </div>
@@ -21,7 +25,6 @@ function StoryCard({ story, preview = false }) {
         <BookmarkButton slug={story.slug} />
         <button type="button" className="icon-button story-preview-button" data-story-preview={story.slug} aria-label={`Preview ${story.title}`} aria-haspopup="dialog" aria-expanded="false" aria-controls="story-preview-popover"><Icon name="eye" /></button>
       </div>}
-      {!preview && <StoryOpinion slug={story.slug} />}
     </article>
   );
 }
@@ -143,10 +146,9 @@ export default function HomePage() {
         <div id="story-preview-popover" role="dialog" aria-labelledby="quick-preview-title" hidden>
           <div className="quick-preview-panel">
             <img id="quick-preview-cover" width="1440" height="900" alt="" hidden />
-            <div className="quick-preview-meta">
-              <div className="feed-meta">
-                <span className="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
-              </div>
+            <div className="feed-meta mb-1">
+              <span className="topic-label" id="quick-preview-topic"></span>
+              <span id="quick-preview-time"></span>
               <StoryOpinion variant="preview" />
             </div>
             <h2 id="quick-preview-title"></h2>

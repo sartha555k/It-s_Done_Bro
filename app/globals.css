@@ -231,8 +231,6 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
   --opinion-disagree: #5f80b7;
   gap: 3px 9px;
 }
-.dashboard-feed .feed-card { row-gap: 4px; }
-.feed-card > .story-opinion { @apply justify-self-end; grid-column: 1 / -1; }
 .article-opinion { @apply flex justify-end; margin: -12px 0 14px; }
 .opinion-inspector { @apply relative; }
 .opinion-meter {
@@ -250,7 +248,7 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
   --meter-size: 26px;
   --meter-stroke: 3px;
   width: var(--meter-size);
-  height: calc(var(--meter-size) / 2);
+  height: var(--meter-size);
 }
 .opinion-mark::before {
   @apply absolute inset-0 rounded-full;
@@ -286,13 +284,17 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .opinion-breakdown small { @apply block mt-1; font-size: 10px; }
 .opinion-dot { @apply rounded-full bg-accent; width: 7px; height: 7px; }
 .opinion-dot-disagree { background: var(--opinion-disagree); }
-.quick-preview-meta { @apply flex items-center justify-between gap-2 mb-1; }
-.story-opinion[data-opinion-variant="preview"] .opinion-meter { min-width: 27px; min-height: 26px; justify-content: center; }
-.story-opinion[data-opinion-variant="preview"] .opinion-mark {
-  --meter-size: 15px;
-  --meter-stroke: 2.5px;
-  height: var(--meter-size);
+.story-opinion:not([data-opinion-variant="article"]) .opinion-meter {
+  min-width: 26px;
+  min-height: 26px;
+  justify-content: center;
 }
+.story-opinion:not([data-opinion-variant="article"]) .opinion-mark {
+  --meter-size: 17px;
+  --meter-stroke: 2.5px;
+  height: calc(var(--meter-size) / 2);
+}
+.story-opinion:not([data-opinion-variant="article"]) .opinion-breakdown { left: 0; right: auto; }
 #filter-empty { @apply mt-5 text-muted; }
 .topic-label { @apply inline-flex rounded-sm font-bold uppercase bg-accent-tint text-accent; padding: 4px 7px; font-size: 10px; line-height: 1.25; letter-spacing: .11em; }
 .topic-label[data-tone="design"] { background: #e6eaff; color: #333d86; }
