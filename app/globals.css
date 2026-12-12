@@ -2,8 +2,9 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
-@source "./build.mjs";
-@source "./public/app.mjs";
+@source "./";
+@source "../components";
+@source "../lib";
 
 @font-face {
   font-family: "Instrument Serif";
@@ -73,6 +74,7 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .story-meta { @apply flex items-center flex-wrap text-muted; gap: 5px 8px; font-size: 12px; }
 .meta-dot { @apply rounded-full; width: 3px; height: 3px; background: currentColor; }
 
+.site-shell { @apply contents; }
 [data-home-page] { @apply bg-canvas; }
 [data-home-page]:not(.dashboard-active) .site-header,
 [data-home-page] > .footer { @apply hidden; }

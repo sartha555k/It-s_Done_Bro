@@ -4,15 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs && npm run build:css",
-    "dev": "npm run build:css && node dev.mjs",
-    "build:css": "tailwindcss -i ./styles.css -o ./dist/styles.css --minify"
+    "build": "next build --webpack",
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 4173"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
     "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
