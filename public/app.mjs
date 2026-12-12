@@ -124,6 +124,7 @@ function setupLoginCarousel(login) {
   const slides = Array.from(track.children);
   const dots = Array.from(controls.querySelectorAll('[data-preview-index]'));
   const rotation = $('#preview-rotation');
+  const rotationDelay = 3500;
   let currentSlide = 0;
   let timer;
   let autoplay = !reduceMotion.matches;
@@ -148,7 +149,7 @@ function setupLoginCarousel(login) {
     rotation.title = label;
     rotation.querySelector('[data-pause-icon]').hidden = !autoplay;
     rotation.querySelector('[data-play-icon]').hidden = autoplay;
-    if (rotating) timer = setInterval(() => showSlide(currentSlide + 1), 800);
+    if (rotating) timer = setInterval(() => showSlide(currentSlide + 1), rotationDelay);
   }
 
   function selectSlide(index) {

@@ -100,12 +100,21 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .login-preview > * { @apply mx-auto; width: min(100%, 510px); }
 .login-preview-heading { @apply flex items-center justify-between gap-2.5; margin-bottom: 19px; }
 .login-preview h2 { font-size: clamp(35px, 4vw, 56px); }
-.login-preview-slide { @apply grid min-w-0; grid-area: 1 / 1; }
-.login-preview-slide[inert] { @apply invisible; }
-.login-preview-slide:not([inert]) { animation: reveal-preview .26s cubic-bezier(.16, 1, .3, 1) both; }
-@keyframes reveal-preview {
-  from { opacity: .55; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+.login-preview-slide {
+  @apply grid min-w-0;
+  --slide-duration: 400ms;
+  --slide-easing: cubic-bezier(.22, .61, .36, 1);
+  grid-area: 1 / 1;
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity var(--slide-duration) var(--slide-easing),
+    translate var(--slide-duration) var(--slide-easing), visibility 0s;
+}
+.login-preview-slide[inert] {
+  @apply invisible;
+  opacity: 0;
+  translate: 0 5px;
+  transition-delay: 0s, 0s, var(--slide-duration);
 }
 .login-preview .feed-card { @apply text-ink; grid-template-columns: minmax(0, 1fr) clamp(62px, 8.5vw, 109px); gap: clamp(8px, 1.6vw, 20px); min-height: 143px; padding: clamp(12px, 1.6vw, 21px); }
 .login-preview .feed-thumbnail img { aspect-ratio: 1.62; }
@@ -305,7 +314,6 @@ small { @apply text-muted; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
-  .login-preview-slide:not([inert]) { animation: none; }
 }
 
 /* The outgoing view opens onto the navy layer before the incoming view expands. */
@@ -325,21 +333,21 @@ small { @apply text-muted; }
   ::view-transition-group(root) { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
   ::view-transition-old(root) {
-    mask-image: radial-gradient(circle at center, transparent max(0px, calc(var(--page-iris) - 2px)), black calc(var(--page-iris) + 2px));
-    animation: cover-page 230ms steps(11, end) both;
+    mask-image: radial-gradient(circle at center, transparent max(0px, calc(var(--page-iris) - 4px)), black calc(var(--page-iris) + 4px));
+    animation: cover-page 290ms cubic-bezier(.45, .05, .45, 1) both;
   }
 
   ::view-transition-new(root) {
-    animation: uncover-page 290ms steps(15, end) 230ms both;
+    animation: uncover-page 360ms cubic-bezier(.23, .72, .36, 1) 270ms both;
   }
 }
 
 @keyframes cover-page {
   from { --page-iris: 0px; filter: blur(0); }
-  to { --page-iris: 150vmax; filter: blur(5px); }
+  to { --page-iris: 78vmax; filter: blur(3px); }
 }
 
 @keyframes uncover-page {
-  from { clip-path: circle(0 at center); filter: blur(5px); }
-  to { clip-path: circle(150vmax at center); filter: blur(0); }
+  from { clip-path: circle(0 at center); filter: blur(3px); }
+  to { clip-path: circle(78vmax at center); filter: blur(0); }
 }
