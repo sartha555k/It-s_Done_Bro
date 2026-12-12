@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the journal](http://127.0.0.1:4173/). Enter a username or choose **Try the demo** to open the reading dashboard. Find your profile in the sidebars and use a story’s bookmark button to save it. The frontend stores your demo session, username, bookmarks, reactions, and comments in your browser. Direct article links open publicly.
+Open [the journal](http://127.0.0.1:4173/). Enter a username or choose **Try the demo** to open the reading dashboard. Find your profile in the sidebars and use a story’s bookmark button to save it. The frontend stores your demo session, username, bookmarks, opinion votes, and comments in your browser. Opinion percentages on sample stories are demo totals adjusted by your vote. Direct article links open publicly.
 
 Open the [editor preview](http://127.0.0.1:4173/studio/?demo=owner) to create a draft, publish a local preview, or generate a one-time writer invitation. Open the invitation URL in another tab of the same browser to test the contributor experience. The editor preview switch and invitations simulate the workflow. Production publishing and invitations need server-side authentication and authorization.
 

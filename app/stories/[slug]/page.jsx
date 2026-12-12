@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import SiteFrame from '../../../components/site-frame.jsx';
 import Discussion from '../../../components/discussion.jsx';
+import StoryOpinion from '../../../components/story-opinion.jsx';
 import { Icon, StoryImage, Topic } from '../../../components/journal-ui.jsx';
 import { stories } from '../../../stories.mjs';
 import { storyPath } from '../../../lib/journal.mjs';
@@ -41,6 +42,7 @@ export default async function StoryPage({ params }) {
               <p>{story.description}</p>
               <div className="article-byline"><Topic topic={story.topic} /><StoryMeta story={story} /></div>
             </header>
+            <div className="article-opinion"><StoryOpinion slug={story.slug} variant="article" /></div>
             <div className="article-cover"><StoryImage story={story} eager /></div>
             <div className="article-body reading-column mx-auto max-w-[680px]">
               {story.body.map(([heading, ...paragraphs]) => (

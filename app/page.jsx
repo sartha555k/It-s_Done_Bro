@@ -1,4 +1,5 @@
 import SiteFrame from '../components/site-frame.jsx';
+import StoryOpinion from '../components/story-opinion.jsx';
 import { BookmarkButton, Brand, Icon, StoryImage, Topic } from '../components/journal-ui.jsx';
 import { stories, topics } from '../stories.mjs';
 import { storyPath, usernamePattern } from '../lib/journal.mjs';
@@ -20,6 +21,7 @@ function StoryCard({ story, preview = false }) {
         <BookmarkButton slug={story.slug} />
         <button type="button" className="icon-button story-preview-button" data-story-preview={story.slug} aria-label={`Preview ${story.title}`} aria-haspopup="dialog" aria-expanded="false" aria-controls="story-preview-popover"><Icon name="eye" /></button>
       </div>}
+      {!preview && <StoryOpinion slug={story.slug} />}
     </article>
   );
 }
@@ -141,8 +143,11 @@ export default function HomePage() {
         <div id="story-preview-popover" role="dialog" aria-labelledby="quick-preview-title" hidden>
           <div className="quick-preview-panel">
             <img id="quick-preview-cover" width="1440" height="900" alt="" hidden />
-            <div className="feed-meta mb-1">
-              <span className="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
+            <div className="quick-preview-meta">
+              <div className="feed-meta">
+                <span className="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
+              </div>
+              <StoryOpinion variant="preview" />
             </div>
             <h2 id="quick-preview-title"></h2>
             <p id="quick-preview-excerpt"></p>

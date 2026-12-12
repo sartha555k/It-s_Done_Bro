@@ -226,6 +226,73 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .feed-card-actions .icon-button:hover, .feed-card-actions .bookmark-button[aria-pressed="true"] { @apply text-accent; }
 .feed-card-actions svg { width: 17px; height: 17px; }
 .article-actions .bookmark-button { @apply border-rule; min-width: 42px; }
+.story-opinion {
+  @apply flex flex-wrap items-center justify-end;
+  --opinion-disagree: #5f80b7;
+  gap: 3px 9px;
+}
+.dashboard-feed .feed-card { row-gap: 4px; }
+.feed-card > .story-opinion { @apply justify-self-end; grid-column: 1 / -1; }
+.article-opinion { @apply flex justify-end; margin: -12px 0 14px; }
+.opinion-inspector { @apply relative; }
+.opinion-meter {
+  @apply inline-flex items-center bg-transparent border-0 text-muted tabular-nums;
+  gap: 6px;
+  min-height: 29px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.opinion-meter:hover, .opinion-meter[aria-expanded="true"] { @apply bg-accent-tint text-accent-strong; }
+.opinion-mark {
+  @apply relative block shrink-0 overflow-hidden;
+  --meter-size: 26px;
+  --meter-stroke: 3px;
+  width: var(--meter-size);
+  height: calc(var(--meter-size) / 2);
+}
+.opinion-mark::before {
+  @apply absolute inset-0 rounded-full;
+  content: '';
+  width: var(--meter-size);
+  height: var(--meter-size);
+  background: var(--opinion-fill);
+  mask-image: radial-gradient(circle closest-side, transparent calc(100% - var(--meter-stroke)), black calc(100% - var(--meter-stroke) + 0.5px));
+}
+.opinion-sample { @apply text-indigo-muted; font-size: 10px; }
+.opinion-votes { @apply flex items-center; gap: 4px; }
+.opinion-votes button {
+  @apply border border-solid border-dashboard-rule bg-white text-muted font-semibold;
+  border-radius: 6px;
+  min-height: 27px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.opinion-votes button:hover { @apply bg-accent-tint text-accent-strong; }
+.opinion-votes button[aria-pressed="true"] { @apply border-accent text-accent-strong bg-accent-tint; }
+.opinion-breakdown {
+  @apply absolute right-0 z-10 rounded-lg bg-white text-ink p-2.5;
+  bottom: 100%;
+  width: 148px;
+  box-shadow: 0 4px 18px #1927582b;
+  font-size: 12px;
+}
+.opinion-breakdown[data-side="below"] { top: 100%; bottom: auto; }
+.opinion-breakdown dl { @apply m-0 grid gap-1; }
+.opinion-breakdown dl > div { @apply flex items-center justify-between gap-1; }
+.opinion-breakdown dt { @apply flex items-center gap-1.5; }
+.opinion-breakdown dd { @apply m-0 tabular-nums font-semibold; }
+.opinion-breakdown small { @apply block mt-1; font-size: 10px; }
+.opinion-dot { @apply rounded-full bg-accent; width: 7px; height: 7px; }
+.opinion-dot-disagree { background: var(--opinion-disagree); }
+.quick-preview-meta { @apply flex items-center justify-between gap-2 mb-1; }
+.story-opinion[data-opinion-variant="preview"] .opinion-meter { min-width: 27px; min-height: 26px; justify-content: center; }
+.story-opinion[data-opinion-variant="preview"] .opinion-mark {
+  --meter-size: 15px;
+  --meter-stroke: 2.5px;
+  height: var(--meter-size);
+}
 #filter-empty { @apply mt-5 text-muted; }
 .topic-label { @apply inline-flex rounded-sm font-bold uppercase bg-accent-tint text-accent; padding: 4px 7px; font-size: 10px; line-height: 1.25; letter-spacing: .11em; }
 .topic-label[data-tone="design"] { background: #e6eaff; color: #333d86; }

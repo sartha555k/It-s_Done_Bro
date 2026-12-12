@@ -4,7 +4,6 @@ export default function Discussion() {
   return (
     <div className="reading-column mx-auto max-w-[680px] discussion">
       <div className="article-actions">
-        <button className="button quiet" id="react" type="button" aria-pressed="false"><Icon name="heart" /> <span>Like</span></button>
         <a className="button quiet" href="#comments"><Icon name="message" /> Comments</a>
         <BookmarkButton />
         <button id="share-story" className="button quiet" type="button"><Icon name="share" /> Share</button>
