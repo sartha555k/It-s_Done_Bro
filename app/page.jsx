@@ -75,7 +75,7 @@ export default function HomePage() {
     <SiteFrame active="journal" homePage>
       <main id="main">
         <Login />
-        <div className="frame dashboard" id="reading-dashboard" hidden>
+        <div className="frame dashboard" id="reading-dashboard">
           <aside className="left-sidebar" aria-label="Reading room navigation">
             <button className="sidebar-profile" type="button" data-open-profile>
               <span className="profile-avatar" data-avatar aria-hidden="true"></span>
