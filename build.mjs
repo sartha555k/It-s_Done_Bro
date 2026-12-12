@@ -108,14 +108,14 @@ const picture = (story, className = '', eager = false) => `<img class="${classNa
 const badge = topic => `<span class="topic-label" data-tone="${topic.toLowerCase()}">${escape(topic)}</span>`;
 const featured = stories[0];
 const storyBookmark = (slug = '') => `<button type="button" class="icon-button bookmark-button" data-bookmark="${slug}" aria-label="Bookmark" aria-pressed="false">${icon('bookmark')}</button>`;
-const card = story => `<article class="feed-card" data-story-topic="${escape(story.topic)}">
+const card = (story, { preview = false } = {}) => `<article class="feed-card" data-story-topic="${escape(story.topic)}">
   <div class="feed-copy">
     <div class="feed-meta">${badge(story.topic)}<span>${story.minutes} min read</span></div>
     <h3><a href="${route(story)}">${escape(story.title)}</a></h3>
     <p>${escape(story.description)}</p>
   </div>
   <a class="feed-thumbnail" href="${route(story)}" aria-label="Read ${escape(story.title)}">${picture(story)}</a>
-  ${storyBookmark(story.slug)}
+  ${preview ? '' : storyBookmark(story.slug)}
 </article>`;
 
 const login = `<section class="login-page" id="demo-login" aria-labelledby="login-title">
@@ -135,13 +135,22 @@ const login = `<section class="login-page" id="demo-login" aria-labelledby="logi
     </div>
     <p class="login-caption">An independent journal.</p>
   </div>
-  <figure class="login-art">
-    ${picture(featured, '', true)}
-    <figcaption>
-      <span>From the journal</span>
-      <cite>${escape(featured.title)}</cite>
-    </figcaption>
-  </figure>
+  <section class="login-preview" aria-roledescription="carousel" aria-labelledby="login-preview-title">
+    <h2 id="login-preview-title">From the journal</h2>
+    <div class="login-preview-slides" aria-live="polite" aria-atomic="true">
+      ${stories.map((story, index) => `
+      <div class="login-preview-slide" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${stories.length}" ${index ? 'inert' : ''}>
+        ${card(story, { preview: true })}
+      </div>`).join('')}
+    </div>
+    <div class="login-preview-controls" role="group" aria-label="Preview controls" hidden>
+      <button type="button" class="icon-button" id="preview-previous" aria-label="Previous story">${icon('back')}</button>
+      <div class="preview-dots">
+        ${stories.map((story, index) => `<button type="button" data-preview-index="${index}" aria-label="Preview ${escape(story.title)}" ${index ? '' : 'aria-current="true"'}></button>`).join('')}
+      </div>
+      <button type="button" class="icon-button" id="preview-next" aria-label="Next story">${icon('arrow')}</button>
+    </div>
+  </section>
 </section>`;
 
 const home = `<main id="main">
@@ -175,7 +184,7 @@ const home = `<main id="main">
           <h2 id="latest-heading">Latest stories</h2>
           <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
         </div>
-        <div class="feed-list" id="story-grid">${stories.map(card).join('')}</div>
+        <div class="feed-list" id="story-grid">${stories.map(story => card(story)).join('')}</div>
         <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
       </section>
     </div>

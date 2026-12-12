@@ -108,6 +108,37 @@ $('#profile-form').addEventListener('submit', event => {
 });
 updateProfileLabel();
 
+const carouselControls = $('.login-preview-controls');
+if (carouselControls) {
+  const slides = Array.from(document.querySelectorAll('.login-preview-slide'));
+  const dots = Array.from(carouselControls.querySelectorAll('[data-preview-index]'));
+  let currentSlide = 0;
+
+  function showSlide(index) {
+    const nextSlide = (index + slides.length) % slides.length;
+    if (currentSlide === nextSlide) return;
+    slides[currentSlide].inert = true;
+    dots[currentSlide].removeAttribute('aria-current');
+    slides[nextSlide].inert = false;
+    dots[nextSlide].setAttribute('aria-current', 'true');
+    currentSlide = nextSlide;
+  }
+
+  $('#preview-previous').addEventListener('click', () => showSlide(currentSlide - 1));
+  $('#preview-next').addEventListener('click', () => showSlide(currentSlide + 1));
+  for (const dot of dots) {
+    dot.addEventListener('click', () => showSlide(Number(dot.dataset.previewIndex)));
+  }
+  carouselControls.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      showSlide(currentSlide + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  carouselControls.hidden = false;
+}
+
 const dashboard = $('#reading-dashboard');
 if (dashboard) {
   const login = $('#demo-login');
