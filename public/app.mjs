@@ -225,7 +225,7 @@ if (dashboard) {
       const anchor = document.getElementById(location.hash.slice(1));
       if (anchor && dashboard.contains(anchor)) anchor.scrollIntoView();
       else {
-        window.scrollTo(0, 0);
+        $('#reading-room').scrollIntoView();
         $('#room-title').focus({ preventScroll: true });
       }
     });
@@ -320,10 +320,15 @@ function syncBookmarks() {
     item.append(link);
     return item;
   });
-  list.replaceChildren(...items);
+  const previewLimit = 3;
+  const showFullList = items.length > previewLimit;
+  list.replaceChildren(...items.slice(0, previewLimit));
   list.hidden = !items.length;
   $('#bookmark-empty').hidden = Boolean(items.length);
   $('#bookmark-count').textContent = items.length;
+  $('#all-bookmarks-link').hidden = !showFullList;
+  $('#all-bookmarks').hidden = !showFullList;
+  $('#full-bookmark-list').replaceChildren(...(showFullList ? items.map(item => item.cloneNode(true)) : []));
 }
 
 document.addEventListener('click', event => {
@@ -500,6 +505,10 @@ if (editor) {
 }
 
 syncBookmarks();
+if (dashboard && !dashboard.hidden && location.hash) {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && dashboard.contains(target)) target.scrollIntoView();
+}
 addEventListener('storage', event => {
   if (event.key === key('reader')) updateProfileLabel();
   if (event.key === key('bookmarks')) syncBookmarks();

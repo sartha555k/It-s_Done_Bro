@@ -178,43 +178,53 @@ const home = `<main id="main">
       <button type="button" class="sign-out" id="demo-sign-out">${icon('exit')} Sign out</button>
     </aside>
 
-    <div class="dashboard-feed">
-      <section id="reading-room" class="dashboard-hero" aria-labelledby="room-title">
-        <div class="hero-copy">
-          <h1 id="room-title" tabindex="-1">The reading room<span>.</span></h1>
-          <p>Personal essays on building, design, and everyday life.</p>
-          <a class="button hero-link" href="${route(featured)}">Read featured story ${icon('arrow')}</a>
-        </div>
-        <div class="hero-art relative overflow-hidden">${picture(featured)}</div>
-      </section>
-      <section id="stories" class="mt-6" aria-labelledby="latest-heading">
-        <div class="feed-heading">
-          <h2 id="latest-heading">Latest stories</h2>
-          <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
-        </div>
-        <div class="grid gap-2" id="story-grid">${stories.map(story => card(story)).join('')}</div>
-        <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
-      </section>
-    </div>
+    <div class="dashboard-workspace">
+      <div class="dashboard-feed" role="region" aria-label="Story feed" tabindex="0">
+        <section id="reading-room" class="dashboard-hero" aria-labelledby="room-title">
+          <div class="hero-copy">
+            <h1 id="room-title" tabindex="-1">The reading room<span>.</span></h1>
+            <p>Personal essays on building, design, and everyday life.</p>
+            <a class="button hero-link" href="${route(featured)}">Read featured story ${icon('arrow')}</a>
+          </div>
+          <div class="hero-art relative overflow-hidden">${picture(featured)}</div>
+        </section>
+        <section id="stories" class="mt-6" aria-labelledby="latest-heading">
+          <div class="feed-heading">
+            <h2 id="latest-heading">Latest stories</h2>
+            <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
+          </div>
+          <div class="grid gap-2" id="story-grid">${stories.map(story => card(story)).join('')}</div>
+          <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
+        </section>
+        <section class="mt-5" id="all-bookmarks" aria-labelledby="all-bookmarks-title" hidden>
+          <h2 class="text-3xl" id="all-bookmarks-title">All bookmarks</h2>
+          <ul id="full-bookmark-list" class="bookmark-list"></ul>
+        </section>
+        <footer class="feed-footer">
+          <a class="text-link" href="/studio/">Writer access ${icon('diagonal')}</a>
+        </footer>
+      </div>
 
-    <aside class="right-sidebar" aria-label="Profile and bookmarks">
-      <section class="side-panel reader-panel" aria-labelledby="reader-title">
-        <h2 id="reader-title">Your profile</h2>
-        <div class="reader-identity">
-          <span class="profile-avatar" data-avatar aria-hidden="true"></span>
-          <div><strong data-profile-name></strong><small>Reader</small></div>
-        </div>
-        <button class="button quiet" type="button" data-open-profile>Edit profile ${icon('diagonal')}</button>
-      </section>
-      <section class="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
-        <div class="flex items-center justify-between gap-2.5"><h2 id="bookmarks-title">Bookmarks</h2><span class="bookmark-count" id="bookmark-count">0</span></div>
-        <div class="bookmark-empty" id="bookmark-empty">
-          ${icon('bookmark')}
-          <p>Save a story to read it later.</p>
-        </div>
-        <ul id="bookmark-list" class="bookmark-list" hidden></ul>
-      </section>
-    </aside>
+      <aside class="right-sidebar" aria-label="Profile and bookmarks">
+        <section class="side-panel reader-panel" aria-labelledby="reader-title">
+          <h2 id="reader-title">Your profile</h2>
+          <div class="reader-identity">
+            <span class="profile-avatar" data-avatar aria-hidden="true"></span>
+            <div><strong data-profile-name></strong><small>Reader</small></div>
+          </div>
+          <button class="button quiet" type="button" data-open-profile>Edit profile ${icon('diagonal')}</button>
+        </section>
+        <section class="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
+          <div class="flex items-center justify-between gap-2.5"><h2 id="bookmarks-title">Bookmarks</h2><span class="bookmark-count" id="bookmark-count">0</span></div>
+          <div class="bookmark-empty" id="bookmark-empty">
+            ${icon('bookmark')}
+            <p>Save a story to read it later.</p>
+          </div>
+          <ul id="bookmark-list" class="bookmark-list" hidden></ul>
+          <a class="text-link mt-2" href="#all-bookmarks" id="all-bookmarks-link" hidden>View all bookmarks ${icon('arrow')}</a>
+        </section>
+      </aside>
+    </div>
   </div>
 </main>`;
 
