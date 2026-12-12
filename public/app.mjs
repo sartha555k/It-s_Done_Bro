@@ -99,7 +99,7 @@ for (const control of document.querySelectorAll('[data-open-profile]')) {
 }
 $('#profile-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (!store('reader', username.value.trim())) return;
+  if (!store('reader', username.value.normalize('NFC'))) return;
   const action = afterProfile;
   profileDialog.close();
   updateProfileLabel();
@@ -108,11 +108,18 @@ $('#profile-form').addEventListener('submit', event => {
 });
 updateProfileLabel();
 
-const carouselControls = $('.login-preview-controls');
-if (carouselControls) {
-  const slides = Array.from(document.querySelectorAll('.login-preview-slide'));
-  const dots = Array.from(carouselControls.querySelectorAll('[data-preview-index]'));
+function setupLoginCarousel(login) {
+  const carousel = login.querySelector('.login-preview');
+  const controls = carousel.querySelector('.login-preview-controls');
+  const track = carousel.querySelector('.login-preview-slides');
+  const slides = Array.from(track.children);
+  const dots = Array.from(controls.querySelectorAll('[data-preview-index]'));
+  const rotation = $('#preview-rotation');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let currentSlide = 0;
+  let timer;
+  let autoplay = !reduceMotion.matches;
+  let hovered = false;
 
   function showSlide(index) {
     const nextSlide = (index + slides.length) % slides.length;
@@ -124,31 +131,81 @@ if (carouselControls) {
     currentSlide = nextSlide;
   }
 
-  $('#preview-previous').addEventListener('click', () => showSlide(currentSlide - 1));
-  $('#preview-next').addEventListener('click', () => showSlide(currentSlide + 1));
-  for (const dot of dots) {
-    dot.addEventListener('click', () => showSlide(Number(dot.dataset.previewIndex)));
+  function syncRotation() {
+    clearInterval(timer);
+    const rotating = autoplay && !hovered && !login.hidden && !document.hidden;
+    track.setAttribute('aria-live', rotating ? 'off' : 'polite');
+    const label = autoplay ? 'Pause carousel' : 'Play carousel';
+    rotation.setAttribute('aria-label', label);
+    rotation.title = label;
+    rotation.querySelector('[data-pause-icon]').hidden = !autoplay;
+    rotation.querySelector('[data-play-icon]').hidden = autoplay;
+    if (rotating) timer = setInterval(() => showSlide(currentSlide + 1), 800);
   }
-  carouselControls.addEventListener('keydown', event => {
+
+  function selectSlide(index) {
+    autoplay = false;
+    syncRotation();
+    showSlide(index);
+  }
+
+  $('#preview-previous').addEventListener('click', () => selectSlide(currentSlide - 1));
+  $('#preview-next').addEventListener('click', () => selectSlide(currentSlide + 1));
+  for (const dot of dots) {
+    dot.addEventListener('click', () => selectSlide(Number(dot.dataset.previewIndex)));
+  }
+  controls.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      showSlide(currentSlide + (event.key === 'ArrowLeft' ? -1 : 1));
+      selectSlide(currentSlide + (event.key === 'ArrowLeft' ? -1 : 1));
     }
   });
-  carouselControls.hidden = false;
+  carousel.addEventListener('focusin', event => {
+    if (event.target === rotation || !autoplay) return;
+    autoplay = false;
+    syncRotation();
+  });
+  carousel.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = true;
+    syncRotation();
+  });
+  carousel.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = false;
+    syncRotation();
+  });
+  rotation.addEventListener('click', () => {
+    autoplay = !autoplay;
+    hovered = false;
+    syncRotation();
+  });
+  reduceMotion.addEventListener('change', event => {
+    if (event.matches) {
+      autoplay = false;
+      syncRotation();
+    }
+  });
+  document.addEventListener('visibilitychange', syncRotation);
+  rotation.hidden = false;
+  controls.hidden = false;
+  return syncRotation;
 }
 
 const dashboard = $('#reading-dashboard');
 if (dashboard) {
   const login = $('#demo-login');
   const loginUsername = $('#demo-username');
+  const validUsername = new RegExp(`^(?:${loginUsername.pattern})$`, 'u');
+  const syncCarouselRotation = setupLoginCarousel(login);
 
   function showDashboard(active) {
     login.hidden = active;
     dashboard.hidden = !active;
     document.body.classList.toggle('dashboard-active', active);
     if (!active) loginUsername.value = reader();
+    syncCarouselRotation();
   }
 
   function enterJournal(name) {
@@ -165,9 +222,12 @@ if (dashboard) {
 
   $('#demo-login-form').addEventListener('submit', event => {
     event.preventDefault();
-    enterJournal(loginUsername.value.trim());
+    enterJournal(loginUsername.value.normalize('NFC'));
   });
-  $('#demo-account').addEventListener('click', () => enterJournal(reader() || 'demo_reader'));
+  $('#demo-account').addEventListener('click', () => {
+    const existing = reader();
+    enterJournal(validUsername.test(existing) ? existing : 'demoreader');
+  });
   $('#demo-sign-out').addEventListener('click', () => {
     if (!store('demo-session', false)) return;
     history.replaceState(null, '', location.pathname + location.search);

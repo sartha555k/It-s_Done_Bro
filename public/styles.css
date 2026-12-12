@@ -88,7 +88,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025e
 .login-copy .login-note, .login-caption { color: var(--muted); font-size: 13px; }
 .login-preview { align-self: center; display: grid; align-content: center; min-width: 0; min-height: 420px; margin: 32px clamp(16px, 3.4vw, 54px) 32px 0; padding: clamp(20px, 3.6vw, 53px); border-radius: 16px; background: #192758; color: white; }
 .login-preview > * { width: min(100%, 510px); margin-inline: auto; }
-.login-preview h2 { margin-bottom: 19px; font-size: clamp(37px, 4vw, 56px); }
+.login-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 19px; }
+.login-preview h2 { font-size: clamp(35px, 4vw, 56px); }
 .login-preview-slides { display: grid; }
 .login-preview-slide { grid-area: 1 / 1; display: grid; min-width: 0; }
 .login-preview-slide[inert] { visibility: hidden; }
@@ -100,9 +101,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025e
 .login-preview .feed-card { grid-template-columns: minmax(0, 1fr) clamp(62px, 8.5vw, 109px); gap: clamp(8px, 1.6vw, 20px); min-height: 143px; padding: clamp(12px, 1.6vw, 21px); color: var(--ink); }
 .login-preview .feed-thumbnail img { aspect-ratio: 1.62; }
 .login-preview-controls { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 7px; margin-top: 17px; }
-.login-preview-controls .icon-button { color: #fff; border-color: #7788be; }
-.login-preview-controls .icon-button:hover { background: #e8edfe; color: #192758; }
-.login-preview-controls :focus-visible { outline-color: #e8edfe; }
+.login-preview .icon-button { color: #fff; border-color: #7788be; }
+.login-preview .icon-button:hover { background: #e8edfe; color: #192758; }
+.login-preview :focus-visible { outline-color: #e8edfe; }
+#preview-rotation span { display: flex; }
 .preview-dots { display: flex; align-items: center; justify-content: center; }
 .preview-dots button { display: grid; place-items: center; width: 28px; height: 42px; padding: 0; background: transparent; border: 0; border-radius: 6px; color: #aab8e0; }
 .preview-dots button::after { content: ""; width: 6px; height: 6px; border-radius: 6px; background: currentColor; }

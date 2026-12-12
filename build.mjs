@@ -6,6 +6,7 @@ const origin = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : '';
 const intro = 'Personal essays and field notes on building things, paying attention, and figuring it out along the way.';
 const escape = (value = '') => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const route = story => `/stories/${story.slug}/`;
+const usernamePattern = String.raw`(?:\p{L}\p{M}*){3,24}`;
 const formatDate = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const symbols = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -17,6 +18,8 @@ const symbols = {
   bookmark: '<path d="M6 5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z"/>',
   exit: '<path d="M11 5H5v14h6m-2-7h12m-4-4 4 4-4 4"/>',
   book: '<path d="M12 6a9 9 0 0 0-8-2v14a9 9 0 0 1 8 2 9 9 0 0 1 8-2V4a9 9 0 0 0-8 2Zm0 0v14"/>',
+  pause: '<path d="M9 5v14m6-14v14"/>',
+  play: '<path d="m8 5 11 7-11 7Z"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   heart: '<path d="M20.8 8.9c0 4-8.8 9-8.8 9s-8.8-5-8.8-9a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v9h16v-9h-2"/>',
@@ -85,8 +88,8 @@ ${body}
   <p>Choose a username to react and join the conversation.</p>
   <form id="profile-form" class="stack">
     <label for="username">Username</label>
-    <input id="username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="nickname" aria-describedby="username-help">
-    <small id="username-help">3–24 letters, numbers, or underscores. Saved on this device.</small>
+    <input id="username" name="username" required pattern="${usernamePattern}" title="Use 3–24 letters only." autocomplete="nickname" aria-describedby="username-help">
+    <small id="username-help">Use 3–24 letters only. Saved on this device.</small>
     <button class="button primary" type="submit">Save profile ${icon('arrow')}</button>
   </form>
 </dialog>
@@ -126,18 +129,23 @@ const login = `<section class="login-page" id="demo-login" aria-labelledby="logi
       <p>Choose a username to open your reading room.</p>
       <form id="demo-login-form" class="stack">
         <label for="demo-username">Username</label>
-        <input id="demo-username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="nickname" placeholder="e.g. curious_reader" aria-describedby="demo-login-note">
+        <input id="demo-username" name="username" required pattern="${usernamePattern}" title="Use 3–24 letters only." autocomplete="nickname" placeholder="e.g. curiousreader" aria-describedby="demo-login-note">
         <button class="button primary" type="submit">Enter the journal ${icon('arrow')}</button>
         <button class="button quiet" type="button" id="demo-account">Try the demo</button>
       </form>
-      <p class="login-note" id="demo-login-note">Demo login. Use 3–24 letters, numbers, or underscores.</p>
+      <p class="login-note" id="demo-login-note">Demo login. Use 3–24 letters only.</p>
       <noscript><p>Enable JavaScript to use the demo login.</p></noscript>
     </div>
     <p class="login-caption">An independent journal.</p>
   </div>
   <section class="login-preview" aria-roledescription="carousel" aria-labelledby="login-preview-title">
-    <h2 id="login-preview-title">From the journal</h2>
-    <div class="login-preview-slides" aria-live="polite" aria-atomic="true">
+    <div class="login-preview-heading">
+      <h2 id="login-preview-title">From the journal</h2>
+      <button type="button" class="icon-button" id="preview-rotation" aria-label="Pause carousel" hidden>
+        <span data-pause-icon>${icon('pause')}</span><span data-play-icon hidden>${icon('play')}</span>
+      </button>
+    </div>
+    <div class="login-preview-slides" aria-live="off" aria-atomic="true">
       ${stories.map((story, index) => `
       <div class="login-preview-slide" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${stories.length}" ${index ? 'inert' : ''}>
         ${card(story, { preview: true })}
