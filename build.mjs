@@ -13,6 +13,10 @@ const symbols = {
   back: '<path d="M20 12H5m6 6-6-6 6-6"/>',
   search: '<circle cx="10.7" cy="10.7" r="6.2"/><path d="m15.3 15.3 4.3 4.3"/>',
   user: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  bookmark: '<path d="M6 5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z"/>',
+  exit: '<path d="M11 5H5v14h6m-2-7h12m-4-4 4 4-4 4"/>',
+  book: '<path d="M12 6a9 9 0 0 0-8-2v14a9 9 0 0 1 8 2 9 9 0 0 1 8-2V4a9 9 0 0 0-8 2Zm0 0v14"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   heart: '<path d="M20.8 8.9c0 4-8.8 9-8.8 9s-8.8-5-8.8-9a4.6 4.6 0 0 1 8.8-1.7 4.6 4.6 0 0 1 8.8 1.7Z"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v9h16v-9h-2"/>',
@@ -22,7 +26,7 @@ const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" hei
 const mark = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 21 14 11m0 10 6-10m0 10 6-10" stroke="white" stroke-width="2.15" stroke-linecap="round"/></svg>';
 const brand = `<a class="brand" href="/" aria-label="${escape(siteName)} home">${mark}<span>${escape(siteName)}</span></a>`;
 
-function shell({ title, description = intro, path = '/', story, body, active, privatePage = false }) {
+function shell({ title, description = intro, path = '/', story, body, active, homePage = false, privatePage = false }) {
   const url = origin + path;
   const cover = origin + `/images/${story?.image || 'stairs'}-card.jpg`;
   const pageTitle = title ? `${title} | ${siteName}` : `${siteName} — An independent journal`;
@@ -51,7 +55,7 @@ ${privatePage ? '<meta name="robots" content="noindex">' : ''}
 <link rel="stylesheet" href="/styles.css">
 <script type="module" src="/app.mjs"></script>
 </head>
-<body>
+<body${homePage ? ' data-home-page' : ''}>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="frame header-inner">
@@ -61,8 +65,8 @@ ${privatePage ? '<meta name="robots" content="noindex">' : ''}
       <a href="/about/" ${active === 'about' ? 'aria-current="page"' : ''}>About</a>
     </nav>
     <div class="header-actions">
-      <button class="icon-button" type="button" id="open-search" aria-label="Search stories">${icon('search')}</button>
-      <button class="button reader-button" type="button" id="open-profile">${icon('user')}<span>Reader profile</span></button>
+      <button class="icon-button" type="button" id="open-search" aria-label="Search stories">${icon('search')}<span class="dashboard-search-label">Search stories</span></button>
+      <button class="button reader-button" type="button" id="open-profile" data-open-profile>${icon('user')}<span>Reader profile</span></button>
     </div>
   </div>
 </header>
@@ -103,39 +107,98 @@ const meta = story => `<div class="story-meta"><span>${escape(story.author)}</sp
 const picture = (story, className = '', eager = false) => `<img class="${className}" src="/images/${story.image}.webp" alt="${escape(story.alt)}" width="1440" height="900" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 const badge = topic => `<span class="topic-label" data-tone="${topic.toLowerCase()}">${escape(topic)}</span>`;
 const featured = stories[0];
-const card = story => `<article class="story-card" data-story-topic="${escape(story.topic)}">
-  <a class="card-link" href="${route(story)}">
-    <div class="card-image">${picture(story)}</div>
-    ${badge(story.topic)}
-    <div class="card-heading"><h3>${escape(story.title)}</h3>${icon('diagonal')}</div>
+const storyBookmark = (slug = '') => `<button type="button" class="icon-button bookmark-button" data-bookmark="${slug}" aria-label="Bookmark" aria-pressed="false">${icon('bookmark')}</button>`;
+const card = story => `<article class="feed-card" data-story-topic="${escape(story.topic)}">
+  <div class="feed-copy">
+    <div class="feed-meta">${badge(story.topic)}<span>${story.minutes} min read</span></div>
+    <h3><a href="${route(story)}">${escape(story.title)}</a></h3>
     <p>${escape(story.description)}</p>
-    ${meta(story)}
-  </a>
+  </div>
+  <a class="feed-thumbnail" href="${route(story)}" aria-label="Read ${escape(story.title)}">${picture(story)}</a>
+  ${storyBookmark(story.slug)}
 </article>`;
 
-const home = `<main id="main" class="frame">
-  <section class="masthead">
-    <h1>${escape(siteName)}<span aria-hidden="true">.</span></h1>
-    <p>${intro}</p>
-  </section>
-  <article class="feature">
-    <a href="${route(featured)}" class="feature-image" aria-label="Read ${escape(featured.title)}">${picture(featured, '', true)}</a>
-    <div class="feature-content">
-      <h2><a href="${route(featured)}">${escape(featured.title)}</a></h2>
-      <div class="feature-tag"><span class="feature-marker"></span>Featured story <span class="separator"></span> ${featured.topic}</div>
-      <p>${escape(featured.description)}</p>
-      ${meta(featured)}
-      <a class="button primary" href="${route(featured)}">Read story ${icon('arrow')}</a>
+const login = `<section class="login-page" id="demo-login" aria-labelledby="login-title">
+  <div class="login-form-side">
+    ${brand}
+    <div class="login-copy">
+      <h1 id="login-title">Sign in to<br>the journal<span>.</span></h1>
+      <p>Choose a username to open your reading room.</p>
+      <form id="demo-login-form" class="stack">
+        <label for="demo-username">Username</label>
+        <input id="demo-username" name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="nickname" placeholder="e.g. curious_reader" aria-describedby="demo-login-note">
+        <button class="button primary" type="submit">Enter the journal ${icon('arrow')}</button>
+        <button class="button quiet" type="button" id="demo-account">Try the demo</button>
+      </form>
+      <p class="login-note" id="demo-login-note">Demo login. Use 3–24 letters, numbers, or underscores.</p>
+      <noscript><p>Enable JavaScript to use the demo login.</p></noscript>
     </div>
-  </article>
-  <section id="stories" class="latest" aria-labelledby="latest-heading">
-    <div class="section-heading">
-      <h2 id="latest-heading">Latest stories</h2>
-      <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
+    <p class="login-caption">An independent journal.</p>
+  </div>
+  <figure class="login-art">
+    ${picture(featured, '', true)}
+    <figcaption>
+      <span>From the journal</span>
+      <cite>${escape(featured.title)}</cite>
+    </figcaption>
+  </figure>
+</section>`;
+
+const home = `<main id="main">
+  ${login}
+  <div class="frame dashboard" id="reading-dashboard" hidden>
+    <aside class="left-sidebar" aria-label="Reading room navigation">
+      <button class="sidebar-profile" type="button" data-open-profile>
+        <span class="profile-avatar" data-avatar aria-hidden="true"></span>
+        <span class="sidebar-identity"><strong data-profile-name></strong><small>Reader profile</small></span>
+        ${icon('diagonal')}
+      </button>
+      <nav class="dashboard-nav" aria-label="Reading room">
+        <a href="#reading-room" class="dashboard-nav-active">${icon('grid')} Feed</a>
+        <a href="#bookmarks">${icon('bookmark')} Bookmarks</a>
+        <a href="/about/">${icon('book')} About</a>
+      </nav>
+      <button type="button" class="sign-out" id="demo-sign-out">${icon('exit')} Sign out</button>
+    </aside>
+
+    <div class="dashboard-feed">
+      <section id="reading-room" class="dashboard-hero" aria-labelledby="room-title">
+        <div class="hero-copy">
+          <h1 id="room-title" tabindex="-1">The reading room<span>.</span></h1>
+          <p>Personal essays on building, design, and everyday life.</p>
+          <a class="button hero-link" href="${route(featured)}">Read featured story ${icon('arrow')}</a>
+        </div>
+        <div class="hero-art">${picture(featured)}</div>
+      </section>
+      <section id="stories" class="feed-section" aria-labelledby="latest-heading">
+        <div class="feed-heading">
+          <h2 id="latest-heading">Latest stories</h2>
+          <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
+        </div>
+        <div class="feed-list" id="story-grid">${stories.map(card).join('')}</div>
+        <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
+      </section>
     </div>
-    <div class="story-grid" id="story-grid">${[...stories.slice(1), featured].map(card).join('')}</div>
-    <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
-  </section>
+
+    <aside class="right-sidebar" aria-label="Profile and bookmarks">
+      <section class="side-panel reader-panel" aria-labelledby="reader-title">
+        <h2 id="reader-title">Your profile</h2>
+        <div class="reader-identity">
+          <span class="profile-avatar" data-avatar aria-hidden="true"></span>
+          <div><strong data-profile-name></strong><small>Reader</small></div>
+        </div>
+        <button class="button quiet" type="button" data-open-profile>Edit profile ${icon('diagonal')}</button>
+      </section>
+      <section class="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
+        <div class="panel-heading"><h2 id="bookmarks-title">Bookmarks</h2><span class="bookmark-count" id="bookmark-count">0</span></div>
+        <div class="bookmark-empty" id="bookmark-empty">
+          ${icon('bookmark')}
+          <p>Save a story to read it later.</p>
+        </div>
+        <ul id="bookmark-list" class="bookmark-list" hidden></ul>
+      </section>
+    </aside>
+  </div>
 </main>`;
 
 function article(story) {
@@ -161,6 +224,7 @@ function discussion() {
     <div class="article-actions">
       <button class="button quiet" id="react" type="button" aria-pressed="false">${icon('heart')} <span>Like</span></button>
       <a class="button quiet" href="#comments">${icon('message')} Comments</a>
+      ${storyBookmark()}
       <button id="share-story" class="button quiet" type="button">${icon('share')} Share</button>
     </div>
     <section id="comments" aria-labelledby="comments-heading">
@@ -231,7 +295,7 @@ const save = async (file, content) => {
   await writeFile(target, content);
 };
 await Promise.all([
-  save('index.html', shell({ active: 'journal', body: home })),
+  save('index.html', shell({ active: 'journal', body: home, homePage: true })),
   save('about/index.html', shell({ title: 'About', path: '/about/', active: 'about', body: about })),
   save('studio/index.html', shell({ title: 'Writer access', path: '/studio/', privatePage: true, body: studio })),
   save('preview/index.html', shell({ title: 'Local story preview', path: '/preview/', privatePage: true, body: preview })),

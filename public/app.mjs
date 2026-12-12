@@ -85,13 +85,18 @@ function openProfile(action) {
   username.focus();
 }
 function updateProfileLabel() {
-  $('#open-profile span').textContent = reader() ? `@${reader()}` : 'Reader profile';
+  const name = reader();
+  $('#open-profile span').textContent = name ? `@${name}` : 'Reader profile';
+  for (const label of document.querySelectorAll('[data-profile-name]')) label.textContent = name ? `@${name}` : 'Demo reader';
+  for (const avatar of document.querySelectorAll('[data-avatar]')) avatar.textContent = (name || 'D').slice(0, 1).toUpperCase();
 }
 function asReader(action) {
   if (reader()) action();
   else openProfile(action);
 }
-$('#open-profile').addEventListener('click', () => openProfile());
+for (const control of document.querySelectorAll('[data-open-profile]')) {
+  control.addEventListener('click', () => openProfile());
+}
 $('#profile-form').addEventListener('submit', event => {
   event.preventDefault();
   if (!store('reader', username.value.trim())) return;
@@ -103,25 +108,65 @@ $('#profile-form').addEventListener('submit', event => {
 });
 updateProfileLabel();
 
-const storyGrid = $('#story-grid');
-if (storyGrid) {
+const dashboard = $('#reading-dashboard');
+if (dashboard) {
+  const login = $('#demo-login');
+  const loginUsername = $('#demo-username');
+
+  function showDashboard(active) {
+    login.hidden = active;
+    dashboard.hidden = !active;
+    document.body.classList.toggle('dashboard-active', active);
+    if (!active) loginUsername.value = reader();
+  }
+
+  function enterJournal(name) {
+    if (!store('reader', name) || !store('demo-session', true)) return;
+    updateProfileLabel();
+    showDashboard(true);
+    const anchor = document.getElementById(location.hash.slice(1));
+    if (anchor && dashboard.contains(anchor)) anchor.scrollIntoView();
+    else {
+      window.scrollTo(0, 0);
+      $('#room-title').focus({ preventScroll: true });
+    }
+  }
+
+  $('#demo-login-form').addEventListener('submit', event => {
+    event.preventDefault();
+    enterJournal(loginUsername.value.trim());
+  });
+  $('#demo-account').addEventListener('click', () => enterJournal(reader() || 'demo_reader'));
+  $('#demo-sign-out').addEventListener('click', () => {
+    if (!store('demo-session', false)) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    showDashboard(false);
+    window.scrollTo(0, 0);
+    loginUsername.focus();
+  });
+  showDashboard(read('demo-session', false));
+
+  const storyGrid = $('#story-grid');
+  const template = storyGrid.firstElementChild;
   for (const story of [...published()].reverse()) {
-    const card = element('article', '', 'story-card');
+    const card = template.cloneNode(true);
     card.dataset.storyTopic = story.topic;
-    const link = element('a', '', 'card-link');
-    link.href = localStoryLink(story);
-    const cover = element('div', '', 'card-image');
-    const image = element('img');
-    image.src = '/images/stairs.webp';
-    image.alt = '';
-    image.loading = 'lazy';
-    cover.append(image);
-    const heading = element('div', '', 'card-heading');
-    heading.append(element('h3', story.title));
-    link.append(cover, element('span', story.topic, 'topic-label'), heading, element('p', story.description), element('small', 'Local preview'));
-    card.append(link);
+    const [category, readingTime] = card.querySelector('.feed-meta').children;
+    category.textContent = story.topic;
+    category.dataset.tone = story.topic.toLowerCase();
+    readingTime.textContent = 'Local preview';
+    const title = card.querySelector('h3 a');
+    title.textContent = story.title;
+    title.href = storyLink(story);
+    card.querySelector('.feed-copy p').textContent = story.description;
+    const thumbnail = card.querySelector('.feed-thumbnail');
+    thumbnail.href = storyLink(story);
+    thumbnail.setAttribute('aria-label', `Read ${story.title}`);
+    thumbnail.querySelector('img').alt = '';
+    card.querySelector('[data-bookmark]').dataset.bookmark = story.slug;
     storyGrid.prepend(card);
   }
+
   const filters = Array.from(document.querySelectorAll('[data-filter]'));
   function filterStories(topic) {
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === topic));
@@ -135,7 +180,45 @@ if (storyGrid) {
   for (const button of filters) button.addEventListener('click', () => filterStories(button.dataset.filter));
 }
 
+function syncBookmarks() {
+  const saved = read('bookmarks', []);
+  const available = new Map(allStories().map(story => [story.slug, story]));
+  for (const button of document.querySelectorAll('[data-bookmark]')) {
+    const story = available.get(button.dataset.bookmark);
+    if (!story) continue;
+    button.setAttribute('aria-pressed', String(saved.includes(story.slug)));
+    button.setAttribute('aria-label', `Bookmark ${story.title}`);
+  }
+  const list = $('#bookmark-list');
+  if (!list) return;
+  const items = saved.map(slug => available.get(slug)).filter(Boolean).map(story => {
+    const item = element('li');
+    const link = element('a');
+    link.href = storyLink(story);
+    link.append(element('strong', story.title), element('small', story.topic));
+    item.append(link);
+    return item;
+  });
+  list.replaceChildren(...items);
+  list.hidden = !items.length;
+  $('#bookmark-empty').hidden = Boolean(items.length);
+  $('#bookmark-count').textContent = items.length;
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-bookmark]');
+  const slug = button?.dataset.bookmark;
+  if (!slug) return;
+  const saved = read('bookmarks', []);
+  const alreadySaved = saved.includes(slug);
+  const next = alreadySaved ? saved.filter(value => value !== slug) : [slug, ...saved];
+  if (!store('bookmarks', next)) return;
+  syncBookmarks();
+  announce(alreadySaved ? 'Bookmark removed.' : 'Story bookmarked.');
+});
+
 function setupDiscussion(story) {
+  $('.article-actions [data-bookmark]').dataset.bookmark = story.slug;
   const part = partName => `${partName}:${story.slug}`;
   const react = $('#react');
   function updateReaction() {
@@ -295,6 +378,8 @@ if (editor) {
   }
 }
 
+syncBookmarks();
 addEventListener('storage', event => {
   if (event.key === key('reader')) updateProfileLabel();
+  if (event.key === key('bookmarks')) syncBookmarks();
 });

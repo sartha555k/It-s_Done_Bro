@@ -1,6 +1,6 @@
 # It's Done bro
 
-An independent journal with public stories, topic filters, search, and share cards for each published article. The four included stories and their covers are sample content.
+An independent journal with a demo login, a reading dashboard, public stories, bookmarks, and share cards for each published article. The four included stories and their covers are sample content.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ Use Node.js 20 or newer. No package installation is required.
 npm run dev
 ```
 
-Open [the journal](http://localhost:4173/). Create a reader profile from the header, or when reacting or commenting for the first time. The frontend saves your username, reactions, and comments in your browser.
+Open [the journal](http://localhost:4173/). Enter a username or choose **Try the demo** to open the reading dashboard. Find your profile in the sidebars and use a story’s bookmark button to save it. The frontend stores your demo session, username, bookmarks, reactions, and comments in your browser. Direct article links open publicly.
 
 Open the [editor preview](http://localhost:4173/studio/?demo=owner) to create a draft, publish a local preview, or generate a one-time writer invitation. Open the invitation URL in another tab of the same browser to test the contributor experience. The editor preview switch and invitations simulate the workflow. Production publishing and invitations need server-side authentication and authorization.
 
