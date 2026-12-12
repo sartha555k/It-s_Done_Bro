@@ -260,6 +260,8 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 }
 .opinion-sample { @apply text-indigo-muted; font-size: 10px; }
 .opinion-votes { @apply flex items-center; gap: 4px; }
+.dashboard-feed .feed-card { row-gap: 4px; }
+.feed-card > .opinion-votes { @apply justify-self-end; grid-column: 1 / -1; }
 .opinion-votes button {
   @apply border border-solid border-dashboard-rule bg-white text-muted font-semibold;
   border-radius: 6px;

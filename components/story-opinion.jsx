@@ -1,5 +1,14 @@
 import { opinionFill, opinionSource, opinionSummary, storyOpinion } from '../lib/story-opinions.mjs';
 
+export function OpinionVotes({ slug }) {
+  return (
+    <div className="opinion-votes" data-opinion-ballot={slug} role="group" aria-label="Vote on this story">
+      <button type="button" data-opinion-vote="agree" aria-pressed="false">Agree</button>
+      <button type="button" data-opinion-vote="disagree" aria-pressed="false">Disagree</button>
+    </div>
+  );
+}
+
 export default function StoryOpinion({ slug = '', variant = 'feed' }) {
   const opinion = storyOpinion(slug);
   const isArticle = variant === 'article';
@@ -33,12 +42,7 @@ export default function StoryOpinion({ slug = '', variant = 'feed' }) {
           <small data-opinion-source>{opinionSource(opinion)}</small>
         </div>
       </div>
-      {isArticle && (
-        <div className="opinion-votes" role="group" aria-label="Vote on this story">
-          <button type="button" data-opinion-vote="agree" aria-pressed="false">Agree</button>
-          <button type="button" data-opinion-vote="disagree" aria-pressed="false">Disagree</button>
-        </div>
-      )}
+      {isArticle && <OpinionVotes slug={slug} />}
     </div>
   );
 }
