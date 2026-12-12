@@ -121,7 +121,7 @@ const card = (story, { preview = false } = {}) => `<article class="feed-card" da
   <a class="feed-thumbnail" href="${route(story)}" aria-label="Read ${escape(story.title)}">${picture(story)}</a>
   ${preview ? '' : `<div class="feed-card-actions">
     ${storyBookmark(story.slug)}
-    <button type="button" class="icon-button story-preview-button" data-story-preview="${escape(story.slug)}" aria-label="Preview ${escape(story.title)}" aria-haspopup="dialog" aria-controls="story-preview-dialog">${icon('eye')}</button>
+    <button type="button" class="icon-button story-preview-button" data-story-preview="${escape(story.slug)}" aria-label="Preview ${escape(story.title)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="story-preview-popover">${icon('eye')}</button>
   </div>`}
 </article>`;
 
@@ -230,19 +230,17 @@ const home = `<main id="main">
       </aside>
     </div>
   </div>
-  <dialog id="story-preview-dialog" aria-labelledby="quick-preview-title" aria-describedby="quick-preview-description">
-    <div class="quick-preview-heading">
+  <div id="story-preview-popover" role="dialog" aria-labelledby="quick-preview-title" hidden>
+    <div class="quick-preview-panel">
+      <img id="quick-preview-cover" width="1440" height="900" alt="" hidden>
+      <div class="feed-meta mb-1">
+        <span class="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
+      </div>
       <h2 id="quick-preview-title"></h2>
-      <button class="icon-button" type="button" data-close aria-label="Close story preview" autofocus>${icon('close')}</button>
+      <p id="quick-preview-excerpt"></p>
+      <a class="text-link" id="quick-preview-link">Read full article ${icon('arrow')}</a>
     </div>
-    <div class="feed-meta mb-3">
-      <span class="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
-    </div>
-    <p id="quick-preview-description"></p>
-    <img id="quick-preview-cover" width="1440" height="900" alt="" hidden>
-    <p id="quick-preview-excerpt"></p>
-    <a class="button primary" id="quick-preview-link">Read full story ${icon('arrow')}</a>
-  </dialog>
+  </div>
 </main>`;
 
 function article(story) {

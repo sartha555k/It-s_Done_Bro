@@ -118,65 +118,133 @@ $('#profile-form').addEventListener('submit', event => {
 updateProfileLabel();
 
 function setupStoryPreviews(grid) {
-  const dialog = $('#story-preview-dialog');
+  const popover = $('#story-preview-popover');
   const cover = $('#quick-preview-cover');
   const topic = $('#quick-preview-topic');
-  let previewTimer;
-  let hoverTrigger;
+  const articleLink = $('#quick-preview-link');
+  let trigger;
+  let openTimer;
+  let closeTimer;
+  let hoverPreview = false;
 
-  function outside(target, event) {
-    const { top, bottom, left, right } = target.getBoundingClientRect();
-    return event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right;
+  function closePreview() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    trigger?.setAttribute('aria-expanded', 'false');
+    trigger = undefined;
+    popover.hidden = true;
   }
 
-  function openPreview(slug) {
-    if ($('dialog[open]')) return;
-    const story = allStories().find(item => item.slug === slug);
-    if (!story) return;
+  function positionPreview() {
+    if (!trigger) return;
+    const anchor = trigger.getBoundingClientRect();
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    const scroller = trigger.closest('.dashboard-feed');
+    const bounds = (getComputedStyle(scroller).overflowY === 'auto'
+      ? scroller
+      : trigger.closest('.dashboard-workspace')).getBoundingClientRect();
+    if (!anchor.height || anchor.bottom <= bounds.top || anchor.top >= bounds.bottom) {
+      closePreview();
+      return;
+    }
 
+    const margin = 12;
+    const gap = 8;
+    const panelWidth = popover.offsetWidth;
+    const below = height - anchor.bottom - margin;
+    const above = anchor.top - margin;
+    let side = below >= above ? 'below' : 'above';
+    if (anchor.right + panelWidth <= width - margin) side = 'right';
+    else if (anchor.left - panelWidth >= margin) side = 'left';
+
+    const isVertical = side === 'below' || side === 'above';
+    const room = isVertical ? (side === 'below' ? below : above) - gap : height - margin * 2;
+    popover.dataset.side = side;
+    popover.style.setProperty('--preview-height', `${Math.max(0, Math.min(380, room))}px`);
+    const panelHeight = popover.offsetHeight;
+    const alignedLeft = Math.max(margin, Math.min(anchor.right - panelWidth, width - panelWidth - margin));
+    const alignedTop = Math.max(margin, Math.min(anchor.top - 14, height - panelHeight - margin));
+    popover.style.left = `${side === 'right' ? anchor.right : side === 'left' ? anchor.left - panelWidth : alignedLeft}px`;
+    popover.style.top = `${side === 'below' ? anchor.bottom : side === 'above' ? anchor.top - panelHeight : alignedTop}px`;
+  }
+
+  function openPreview(button, mode) {
+    const story = allStories().find(item => item.slug === button.dataset.storyPreview);
+    if (!story || $('dialog[open]')) return;
+    closePreview();
+    trigger = button;
+    hoverPreview = mode === 'hover';
+    button.setAttribute('aria-expanded', 'true');
     $('#quick-preview-title').textContent = story.title;
-    $('#quick-preview-description').textContent = story.description;
     topic.textContent = story.topic;
     topic.dataset.tone = story.topic.toLowerCase();
     $('#quick-preview-time').textContent = story.local ? 'Local preview' : `${story.minutes} min read`;
     const paragraph = story.local ? story.body.split(/\n\s*\n/, 1)[0] : story.body[0][1];
     const words = paragraph.trim().split(/\s+/);
-    $('#quick-preview-excerpt').textContent = words.length > 48
-      ? `${words.slice(0, 48).join(' ')}…`
+    $('#quick-preview-excerpt').textContent = words.length > 28
+      ? `${words.slice(0, 28).join(' ')}…`
       : paragraph;
     cover.hidden = !story.image;
     if (story.image) {
       cover.src = `/images/${story.image}.webp`;
       cover.alt = story.alt;
     }
-    $('#quick-preview-link').href = storyLink(story);
-    dialog.showModal();
+    articleLink.href = storyLink(story);
+    popover.hidden = false;
+    positionPreview();
+    if (mode === 'keyboard' && trigger) articleLink.focus({ preventScroll: true });
+  }
+
+  function closeUnlessHovered() {
+    if (!hoverPreview || !trigger) return;
+    clearTimeout(closeTimer);
+    // Allow the pointer to cross the gap and enter the preview.
+    closeTimer = setTimeout(() => {
+      if (trigger && !trigger.matches(':hover') && !popover.matches(':hover') && !popover.contains(document.activeElement)) {
+        closePreview();
+      }
+    }, 180);
   }
 
   for (const button of grid.querySelectorAll('[data-story-preview]')) {
     button.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || hoverTrigger === button) return;
-      clearTimeout(previewTimer);
-      previewTimer = setTimeout(() => {
-        hoverTrigger = button;
-        openPreview(button.dataset.storyPreview);
-      }, 250);
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(closeTimer);
+      if (trigger === button) return;
+      closePreview();
+      openTimer = setTimeout(() => openPreview(button, 'hover'), 130);
     });
-    button.addEventListener('pointerleave', () => clearTimeout(previewTimer));
-    button.addEventListener('click', () => {
-      clearTimeout(previewTimer);
-      openPreview(button.dataset.storyPreview);
+    button.addEventListener('pointerleave', () => {
+      clearTimeout(openTimer);
+      if (trigger === button) closeUnlessHovered();
+    });
+    button.addEventListener('click', event => {
+      if (event.detail === 0) openPreview(button, 'keyboard');
+      else if (event.pointerType === 'mouse' && trigger === button) clearTimeout(closeTimer);
+      else if (trigger === button) closePreview();
+      else openPreview(button, event.pointerType === 'mouse' ? 'hover' : 'tap');
     });
   }
 
-  // The backdrop changes what is under the pointer without the pointer moving.
-  // Require it to leave the eye before a hover can reopen a dismissed preview.
-  document.addEventListener('pointermove', event => {
-    if (hoverTrigger && outside(hoverTrigger, event)) hoverTrigger = null;
+  popover.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+  popover.addEventListener('pointerleave', closeUnlessHovered);
+  popover.addEventListener('focusout', event => {
+    if (!popover.contains(event.relatedTarget) && !popover.matches(':hover')) closePreview();
   });
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog && outside(dialog, event)) dialog.close();
+  document.addEventListener('pointerdown', event => {
+    if (!popover.contains(event.target) && !trigger?.contains(event.target)) closePreview();
   });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !trigger || $('dialog[open]')) return;
+    const button = trigger;
+    const restoreFocus = popover.contains(document.activeElement);
+    closePreview();
+    if (restoreFocus) button.focus({ preventScroll: true });
+  });
+  window.addEventListener('resize', positionPreview);
+  window.addEventListener('scroll', event => {
+    if (!popover.contains(event.target)) positionPreview();
+  }, { capture: true, passive: true });
 }
 
 function setupLoginCarousel(login) {

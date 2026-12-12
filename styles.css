@@ -270,29 +270,25 @@ html:has(.dashboard-active) { @apply overflow-hidden; }
 
 dialog { @apply border border-solid border-rule bg-paper text-ink; border-radius: 14px; padding: 23px; width: min(510px, calc(100% - 30px)); max-height: 88dvh; }
 dialog::backdrop { background: #11182c91; }
-#story-preview-dialog {
-  width: min(570px, calc(100% - 28px));
-  max-height: calc(100dvh - 28px);
-  padding: clamp(17px, 3vw, 28px);
+#story-preview-popover {
+  @apply fixed z-10;
+  width: min(342px, calc(100vw - 24px));
+}
+#story-preview-popover[data-side="right"] { padding-left: 8px; }
+#story-preview-popover[data-side="left"] { padding-right: 8px; }
+#story-preview-popover[data-side="below"] { padding-top: 8px; }
+#story-preview-popover[data-side="above"] { padding-bottom: 8px; }
+.quick-preview-panel {
+  @apply overflow-y-auto rounded-xl bg-white p-3.5;
+  max-height: var(--preview-height, 380px);
   overscroll-behavior: contain;
+  box-shadow: 0 12px 36px #19275833;
 }
-#story-preview-dialog::backdrop {
-  background: #11182c84;
-  backdrop-filter: blur(9px);
-}
-.quick-preview-heading { @apply flex items-start justify-between gap-2; margin-bottom: 10px; }
-.quick-preview-heading h2 { @apply wrap-anywhere; font-size: clamp(36px, 5vw, 53px); }
-.quick-preview-heading .icon-button { margin: -4px -4px 0 0; }
-#quick-preview-description { font-size: 15px; margin-bottom: 14px; }
-#quick-preview-cover { @apply object-cover rounded-lg; aspect-ratio: 2.65; }
-#quick-preview-excerpt { @apply text-ink mt-4 wrap-anywhere; font-size: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  #story-preview-dialog[open] { animation: show-story-preview 180ms cubic-bezier(.22, .61, .36, 1) both; }
-}
-@keyframes show-story-preview {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+#quick-preview-title { @apply wrap-anywhere; font-size: 32px; }
+#quick-preview-cover { @apply mb-2.5 rounded-lg object-cover; aspect-ratio: 3.15; }
+#quick-preview-excerpt { @apply mt-2 mb-3 text-muted wrap-anywhere; font-size: 13px; }
+#quick-preview-link { min-height: 32px; font-size: 13px; }
+.story-preview-button[aria-expanded="true"] { @apply bg-accent-tint text-accent; }
 .dialog-top { @apply flex items-center gap-2.5 justify-between; margin-bottom: 13px; }
 .dialog-top h2 { font-size: 39px; }
 dialog p { @apply mb-4 text-muted; }
