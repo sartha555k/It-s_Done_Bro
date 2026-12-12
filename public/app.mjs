@@ -390,7 +390,7 @@ if (preview) {
   if (draft) {
     document.title = `${draft.title} | ${siteName} local preview`;
     header.append(element('h1', draft.title), element('p', draft.description), element('span', draft.topic, 'topic-label'));
-    const body = element('div', '', 'article-body reading-column');
+    const body = element('div', '', 'article-body reading-column mx-auto max-w-[680px]');
     body.append(element('p', 'Local preview. This story is available in this browser.', 'notice'));
     for (const paragraph of draft.body.split(/\n\s*\n/)) body.append(element('p', paragraph));
     preview.append(header, body);

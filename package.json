@@ -4,8 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node dev.mjs"
+    "build": "node build.mjs && npm run build:css",
+    "dev": "npm run build:css && node dev.mjs",
+    "build:css": "tailwindcss -i ./styles.css -o ./dist/styles.css --minify"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
 }

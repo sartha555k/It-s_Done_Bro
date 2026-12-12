@@ -68,7 +68,7 @@ ${privatePage ? '<meta name="robots" content="noindex">' : ''}
       <a href="/about/" ${active === 'about' ? 'aria-current="page"' : ''}>About</a>
     </nav>
     <div class="header-actions">
-      <button class="icon-button" type="button" id="open-search" aria-label="Search stories">${icon('search')}<span class="dashboard-search-label">Search stories</span></button>
+      <button class="icon-button" type="button" id="open-search" aria-label="Search stories">${icon('search')}<span class="dashboard-search-label hidden">Search stories</span></button>
       <button class="button reader-button" type="button" id="open-profile" data-open-profile>${icon('user')}<span>Reader profile</span></button>
     </div>
   </div>
@@ -96,7 +96,7 @@ ${body}
 <dialog id="share-dialog" aria-labelledby="share-heading">
   <div class="dialog-top"><h2 id="share-heading">Share this story</h2><button class="icon-button" data-close aria-label="Close sharing">${icon('close')}</button></div>
   <img id="share-image" alt="">
-  <div class="share-actions">
+  <div class="mt-[15px] flex flex-wrap gap-[7px]">
     <button id="copy-link" class="button primary" type="button">Copy link</button>
     <a id="download-card" class="button quiet" download>Download image</a>
   </div>
@@ -112,7 +112,7 @@ const badge = topic => `<span class="topic-label" data-tone="${topic.toLowerCase
 const featured = stories[0];
 const storyBookmark = (slug = '') => `<button type="button" class="icon-button bookmark-button" data-bookmark="${slug}" aria-label="Bookmark" aria-pressed="false">${icon('bookmark')}</button>`;
 const card = (story, { preview = false } = {}) => `<article class="feed-card" data-story-topic="${escape(story.topic)}">
-  <div class="feed-copy">
+  <div class="feed-copy min-w-0">
     <div class="feed-meta">${badge(story.topic)}<span>${story.minutes} min read</span></div>
     <h3><a href="${route(story)}">${escape(story.title)}</a></h3>
     <p>${escape(story.description)}</p>
@@ -145,7 +145,7 @@ const login = `<section class="login-page" id="demo-login" aria-labelledby="logi
         <span data-pause-icon>${icon('pause')}</span><span data-play-icon hidden>${icon('play')}</span>
       </button>
     </div>
-    <div class="login-preview-slides" aria-live="off" aria-atomic="true">
+    <div class="login-preview-slides grid" aria-live="off" aria-atomic="true">
       ${stories.map((story, index) => `
       <div class="login-preview-slide" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${stories.length}" ${index ? 'inert' : ''}>
         ${card(story, { preview: true })}
@@ -153,7 +153,7 @@ const login = `<section class="login-page" id="demo-login" aria-labelledby="logi
     </div>
     <div class="login-preview-controls" role="group" aria-label="Preview controls" hidden>
       <button type="button" class="icon-button" id="preview-previous" aria-label="Previous story">${icon('back')}</button>
-      <div class="preview-dots">
+      <div class="flex items-center justify-center">
         ${stories.map((story, index) => `<button type="button" data-preview-index="${index}" aria-label="Preview ${escape(story.title)}" ${index ? '' : 'aria-current="true"'}></button>`).join('')}
       </div>
       <button type="button" class="icon-button" id="preview-next" aria-label="Next story">${icon('arrow')}</button>
@@ -167,7 +167,7 @@ const home = `<main id="main">
     <aside class="left-sidebar" aria-label="Reading room navigation">
       <button class="sidebar-profile" type="button" data-open-profile>
         <span class="profile-avatar" data-avatar aria-hidden="true"></span>
-        <span class="sidebar-identity"><strong data-profile-name></strong><small>Reader profile</small></span>
+        <span class="sidebar-identity min-w-0"><strong data-profile-name></strong><small>Reader profile</small></span>
         ${icon('diagonal')}
       </button>
       <nav class="dashboard-nav" aria-label="Reading room">
@@ -185,14 +185,14 @@ const home = `<main id="main">
           <p>Personal essays on building, design, and everyday life.</p>
           <a class="button hero-link" href="${route(featured)}">Read featured story ${icon('arrow')}</a>
         </div>
-        <div class="hero-art">${picture(featured)}</div>
+        <div class="hero-art relative overflow-hidden">${picture(featured)}</div>
       </section>
-      <section id="stories" class="feed-section" aria-labelledby="latest-heading">
+      <section id="stories" class="mt-6" aria-labelledby="latest-heading">
         <div class="feed-heading">
           <h2 id="latest-heading">Latest stories</h2>
           <div class="filters" aria-label="Filter stories by topic" role="group">${['All', ...topics].map(topic => `<button type="button" data-filter="${topic}" aria-pressed="${topic === 'All'}">${topic}</button>`).join('')}</div>
         </div>
-        <div class="feed-list" id="story-grid">${stories.map(story => card(story)).join('')}</div>
+        <div class="grid gap-2" id="story-grid">${stories.map(story => card(story)).join('')}</div>
         <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
       </section>
     </div>
@@ -207,7 +207,7 @@ const home = `<main id="main">
         <button class="button quiet" type="button" data-open-profile>Edit profile ${icon('diagonal')}</button>
       </section>
       <section class="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
-        <div class="panel-heading"><h2 id="bookmarks-title">Bookmarks</h2><span class="bookmark-count" id="bookmark-count">0</span></div>
+        <div class="flex items-center justify-between gap-2.5"><h2 id="bookmarks-title">Bookmarks</h2><span class="bookmark-count" id="bookmark-count">0</span></div>
         <div class="bookmark-empty" id="bookmark-empty">
           ${icon('bookmark')}
           <p>Save a story to read it later.</p>
@@ -228,7 +228,7 @@ function article(story) {
         <div class="article-byline">${badge(story.topic)}${meta(story)}</div>
       </header>
       <div class="article-cover">${picture(story, '', true)}</div>
-      <div class="article-body reading-column">
+      <div class="article-body reading-column mx-auto max-w-[680px]">
         ${story.body.map(([heading, ...paragraphs]) => `<section><h2>${escape(heading)}</h2>${paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}</section>`).join('')}
       </div>
     </article>
@@ -237,7 +237,7 @@ function article(story) {
 }
 
 function discussion() {
-  return `<div class="reading-column discussion">
+  return `<div class="reading-column mx-auto max-w-[680px] discussion">
     <div class="article-actions">
       <button class="button quiet" id="react" type="button" aria-pressed="false">${icon('heart')} <span>Like</span></button>
       <a class="button quiet" href="#comments">${icon('message')} Comments</a>
@@ -247,7 +247,7 @@ function discussion() {
     <section id="comments" aria-labelledby="comments-heading">
       <h2 id="comments-heading">In the comments</h2>
       <p id="comment-empty">Be the first to leave a comment.</p>
-      <ul id="comment-list" class="comment-list"></ul>
+      <ul id="comment-list" class="comment-list m-0 list-none p-0"></ul>
       <form id="comment-form" class="stack">
         <label for="comment">Your comment</label>
         <textarea id="comment" name="comment" rows="3" required maxlength="1200" placeholder="What stayed with you?"></textarea>
@@ -258,7 +258,7 @@ function discussion() {
 }
 
 const about = `<main id="main" class="frame info-page">
-  <div class="reading-column">
+  <div class="reading-column mx-auto max-w-[680px]">
     <h1>About ${escape(siteName)}<span aria-hidden="true">.</span></h1>
     <p class="standfirst">${intro}</p>
     <h2>For readers</h2>
@@ -270,7 +270,7 @@ const about = `<main id="main" class="frame info-page">
 </main>`;
 
 const studio = `<main id="main" class="frame info-page">
-  <div class="reading-column">
+  <div class="reading-column mx-auto max-w-[680px]">
     <p id="studio-message" class="notice" role="status" hidden></p>
     <section id="studio-locked">
       <h1>Writer access<span>.</span></h1>
@@ -290,7 +290,7 @@ const studio = `<main id="main" class="frame info-page">
         <label for="draft-deck">Summary</label><input id="draft-deck" name="description" required maxlength="240">
         <label for="draft-topic">Topic</label><select id="draft-topic" name="topic">${topics.map(topic => `<option>${topic}</option>`).join('')}</select>
         <label for="draft-body">Story</label><textarea id="draft-body" name="body" rows="9" required placeholder="Use a blank line between paragraphs."></textarea>
-        <div class="editor-actions"><button class="button quiet" type="button" id="save-draft">Save draft</button><button class="button primary" type="submit">Publish local preview ${icon('arrow')}</button></div>
+        <div class="editor-actions mt-3 flex flex-wrap gap-2"><button class="button quiet" type="button" id="save-draft">Save draft</button><button class="button primary" type="submit">Publish local preview ${icon('arrow')}</button></div>
       </form>
     </section>
   </div>
@@ -302,7 +302,7 @@ const preview = `<main id="main" class="frame article-page">
   <div id="preview-discussion" hidden>${discussion()}</div>
 </main>`;
 
-const missing = `<main id="main" class="frame info-page"><div class="reading-column"><h1>Story not found<span>.</span></h1><p class="standfirst">This page may have moved. The journal has the latest stories.</p><a class="button primary" href="/">Back to the journal ${icon('arrow')}</a></div></main>`;
+const missing = `<main id="main" class="frame info-page"><div class="reading-column mx-auto max-w-[680px]"><h1>Story not found<span>.</span></h1><p class="standfirst">This page may have moved. The journal has the latest stories.</p><a class="button primary" href="/">Back to the journal ${icon('arrow')}</a></div></main>`;
 
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });

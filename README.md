@@ -4,9 +4,10 @@ An independent journal with a demo login, a reading dashboard, public stories, b
 
 ## Run locally
 
-Use Node.js 20 or newer. No package installation is required.
+Use Node.js 20 or newer. Install the locked dependencies before starting the Tailwind CSS build.
 
 ```sh
+npm ci
 npm run dev
 ```
 
