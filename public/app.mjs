@@ -117,6 +117,68 @@ $('#profile-form').addEventListener('submit', event => {
 });
 updateProfileLabel();
 
+function setupStoryPreviews(grid) {
+  const dialog = $('#story-preview-dialog');
+  const cover = $('#quick-preview-cover');
+  const topic = $('#quick-preview-topic');
+  let previewTimer;
+  let hoverTrigger;
+
+  function outside(target, event) {
+    const { top, bottom, left, right } = target.getBoundingClientRect();
+    return event.clientY < top || event.clientY > bottom || event.clientX < left || event.clientX > right;
+  }
+
+  function openPreview(slug) {
+    if ($('dialog[open]')) return;
+    const story = allStories().find(item => item.slug === slug);
+    if (!story) return;
+
+    $('#quick-preview-title').textContent = story.title;
+    $('#quick-preview-description').textContent = story.description;
+    topic.textContent = story.topic;
+    topic.dataset.tone = story.topic.toLowerCase();
+    $('#quick-preview-time').textContent = story.local ? 'Local preview' : `${story.minutes} min read`;
+    const paragraph = story.local ? story.body.split(/\n\s*\n/, 1)[0] : story.body[0][1];
+    const words = paragraph.trim().split(/\s+/);
+    $('#quick-preview-excerpt').textContent = words.length > 48
+      ? `${words.slice(0, 48).join(' ')}…`
+      : paragraph;
+    cover.hidden = !story.image;
+    if (story.image) {
+      cover.src = `/images/${story.image}.webp`;
+      cover.alt = story.alt;
+    }
+    $('#quick-preview-link').href = storyLink(story);
+    dialog.showModal();
+  }
+
+  for (const button of grid.querySelectorAll('[data-story-preview]')) {
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || hoverTrigger === button) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => {
+        hoverTrigger = button;
+        openPreview(button.dataset.storyPreview);
+      }, 250);
+    });
+    button.addEventListener('pointerleave', () => clearTimeout(previewTimer));
+    button.addEventListener('click', () => {
+      clearTimeout(previewTimer);
+      openPreview(button.dataset.storyPreview);
+    });
+  }
+
+  // The backdrop changes what is under the pointer without the pointer moving.
+  // Require it to leave the eye before a hover can reopen a dismissed preview.
+  document.addEventListener('pointermove', event => {
+    if (hoverTrigger && outside(hoverTrigger, event)) hoverTrigger = null;
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && outside(dialog, event)) dialog.close();
+  });
+}
+
 function setupLoginCarousel(login) {
   const carousel = login.querySelector('.login-preview');
   const controls = carousel.querySelector('.login-preview-controls');
@@ -280,8 +342,12 @@ if (dashboard) {
     thumbnail.setAttribute('aria-label', `Read ${story.title}`);
     thumbnail.querySelector('img').alt = '';
     card.querySelector('[data-bookmark]').dataset.bookmark = story.slug;
+    const preview = card.querySelector('[data-story-preview]');
+    preview.dataset.storyPreview = story.slug;
+    preview.setAttribute('aria-label', `Preview ${story.title}`);
     storyGrid.prepend(card);
   }
+  setupStoryPreviews(storyGrid);
 
   const filters = Array.from(document.querySelectorAll('[data-filter]'));
   function filterStories(topic) {

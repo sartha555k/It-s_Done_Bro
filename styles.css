@@ -216,7 +216,10 @@ html:has(.dashboard-active) { @apply overflow-hidden; }
 .bookmark-button { @apply p-0 text-muted; min-width: 32px; min-height: 36px; }
 .bookmark-button[aria-pressed="true"] { @apply text-accent; }
 .bookmark-button[aria-pressed="true"] svg { fill: var(--color-accent-tint); stroke-width: 2.25; }
-.feed-card .bookmark-button { @apply self-start justify-self-center; }
+.feed-card-actions { @apply grid self-start justify-self-center; gap: 2px; }
+.feed-card-actions .icon-button { @apply p-0 text-muted; min-width: 32px; min-height: 31px; }
+.feed-card-actions .icon-button:hover, .feed-card-actions .bookmark-button[aria-pressed="true"] { @apply text-accent; }
+.feed-card-actions svg { width: 17px; height: 17px; }
 .article-actions .bookmark-button { @apply border-rule; min-width: 42px; }
 #filter-empty { @apply mt-5 text-muted; }
 .topic-label { @apply inline-flex rounded-sm font-bold uppercase bg-accent-tint text-accent; padding: 4px 7px; font-size: 10px; line-height: 1.25; letter-spacing: .11em; }
@@ -267,6 +270,29 @@ html:has(.dashboard-active) { @apply overflow-hidden; }
 
 dialog { @apply border border-solid border-rule bg-paper text-ink; border-radius: 14px; padding: 23px; width: min(510px, calc(100% - 30px)); max-height: 88dvh; }
 dialog::backdrop { background: #11182c91; }
+#story-preview-dialog {
+  width: min(570px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: clamp(17px, 3vw, 28px);
+  overscroll-behavior: contain;
+}
+#story-preview-dialog::backdrop {
+  background: #11182c84;
+  backdrop-filter: blur(9px);
+}
+.quick-preview-heading { @apply flex items-start justify-between gap-2; margin-bottom: 10px; }
+.quick-preview-heading h2 { @apply wrap-anywhere; font-size: clamp(36px, 5vw, 53px); }
+.quick-preview-heading .icon-button { margin: -4px -4px 0 0; }
+#quick-preview-description { font-size: 15px; margin-bottom: 14px; }
+#quick-preview-cover { @apply object-cover rounded-lg; aspect-ratio: 2.65; }
+#quick-preview-excerpt { @apply text-ink mt-4 wrap-anywhere; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  #story-preview-dialog[open] { animation: show-story-preview 180ms cubic-bezier(.22, .61, .36, 1) both; }
+}
+@keyframes show-story-preview {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .dialog-top { @apply flex items-center gap-2.5 justify-between; margin-bottom: 13px; }
 .dialog-top h2 { font-size: 39px; }
 dialog p { @apply mb-4 text-muted; }
@@ -339,7 +365,7 @@ small { @apply text-muted; }
 }
 @media (max-width: 420px) {
   .feed-card { @apply gap-2; grid-template-columns: minmax(0, 1fr) 69px 22px; padding: 11px 10px 11px 12px; }
-  .feed-card .bookmark-button { min-width: 26px; }
+  .feed-card-actions .icon-button { min-width: 26px; }
   .dashboard-feed .feed-card { grid-template-columns: minmax(0, 1fr) 62px 24px; gap: 8px; }
   .dashboard-hero { grid-template-columns: 1fr minmax(64px, 26%); }
   .hero-copy h1 { font-size: clamp(37px, 11vw, 44px); }

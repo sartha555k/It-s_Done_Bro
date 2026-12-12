@@ -16,6 +16,7 @@ const symbols = {
   user: '<circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>',
   grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
   bookmark: '<path d="M6 5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z"/>',
+  eye: '<path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.4"/>',
   exit: '<path d="M11 5H5v14h6m-2-7h12m-4-4 4 4-4 4"/>',
   book: '<path d="M12 6a9 9 0 0 0-8-2v14a9 9 0 0 1 8 2 9 9 0 0 1 8-2V4a9 9 0 0 0-8 2Zm0 0v14"/>',
   pause: '<path d="M9 5v14m6-14v14"/>',
@@ -118,7 +119,10 @@ const card = (story, { preview = false } = {}) => `<article class="feed-card" da
     <p>${escape(story.description)}</p>
   </div>
   <a class="feed-thumbnail" href="${route(story)}" aria-label="Read ${escape(story.title)}">${picture(story)}</a>
-  ${preview ? '' : storyBookmark(story.slug)}
+  ${preview ? '' : `<div class="feed-card-actions">
+    ${storyBookmark(story.slug)}
+    <button type="button" class="icon-button story-preview-button" data-story-preview="${escape(story.slug)}" aria-label="Preview ${escape(story.title)}" aria-haspopup="dialog" aria-controls="story-preview-dialog">${icon('eye')}</button>
+  </div>`}
 </article>`;
 
 const login = `<section class="login-page" id="demo-login" aria-labelledby="login-title">
@@ -226,6 +230,19 @@ const home = `<main id="main">
       </aside>
     </div>
   </div>
+  <dialog id="story-preview-dialog" aria-labelledby="quick-preview-title" aria-describedby="quick-preview-description">
+    <div class="quick-preview-heading">
+      <h2 id="quick-preview-title"></h2>
+      <button class="icon-button" type="button" data-close aria-label="Close story preview" autofocus>${icon('close')}</button>
+    </div>
+    <div class="feed-meta mb-3">
+      <span class="topic-label" id="quick-preview-topic"></span><span id="quick-preview-time"></span>
+    </div>
+    <p id="quick-preview-description"></p>
+    <img id="quick-preview-cover" width="1440" height="900" alt="" hidden>
+    <p id="quick-preview-excerpt"></p>
+    <a class="button primary" id="quick-preview-link">Read full story ${icon('arrow')}</a>
+  </dialog>
 </main>`;
 
 function article(story) {
