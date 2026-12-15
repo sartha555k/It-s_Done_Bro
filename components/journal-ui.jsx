@@ -33,6 +33,12 @@ export function StoryImage({ story, eager = false }) {
   return <img src={`/images/${story.image}.webp`} alt={story.alt} width="1440" height="900" loading={eager ? undefined : 'lazy'} fetchPriority={eager ? 'high' : undefined} />;
 }
 
+const shortDate = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+export function StoryDate({ date, className }) {
+  return <time className={className} dateTime={date}>{shortDate.format(new Date(date))}</time>;
+}
+
 export function Topic({ topic }) {
   return <span className="topic-label" data-tone={topic.toLowerCase()}>{topic}</span>;
 }

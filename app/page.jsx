@@ -1,6 +1,6 @@
 import SiteFrame from '../components/site-frame.jsx';
 import StoryOpinion, { OpinionVotes } from '../components/story-opinion.jsx';
-import { BookmarkButton, Brand, Icon, StoryImage, Topic } from '../components/journal-ui.jsx';
+import { BookmarkButton, Brand, Icon, StoryDate, StoryImage, Topic } from '../components/journal-ui.jsx';
 import { stories, topics } from '../stories.mjs';
 import { storyPath, usernamePattern } from '../lib/journal.mjs';
 import { journalMetadata } from '../lib/metadata.mjs';
@@ -16,6 +16,7 @@ function StoryCard({ story, preview = false }) {
           <Topic topic={story.topic} />
           <span>{story.minutes} min read</span>
           <StoryOpinion slug={story.slug} variant={preview ? 'carousel' : 'feed'} />
+          {!preview && <StoryDate date={story.date} className="feed-date" />}
         </div>
         <h3><a href={storyPath(story)}>{story.title}</a></h3>
         <p>{story.description}</p>
@@ -102,7 +103,9 @@ export default function HomePage() {
                 <div className="hero-copy">
                   <h1 id="room-title" tabIndex="-1">The reading room<span>.</span></h1>
                   <p>Personal essays on building, design, and everyday life.</p>
-                  <a className="button hero-link" href={storyPath(featured)}>Read featured story <Icon name="arrow" /></a>
+                  <a className="hero-link" href={storyPath(featured)} aria-label={`Read featured story: ${featured.title}`}>
+                    <span>{featured.title}</span><Icon name="diagonal" />
+                  </a>
                 </div>
                 <div className="hero-art relative overflow-hidden"><StoryImage story={featured} /></div>
               </section>
@@ -111,7 +114,7 @@ export default function HomePage() {
                   <h2 id="latest-heading">Latest stories</h2>
                   <div className="filters" aria-label="Filter stories by topic" role="group">{['All', ...topics].map(topic => <button type="button" key={topic} data-filter={topic} aria-pressed={topic === 'All'}>{topic}</button>)}</div>
                 </div>
-                <div className="grid gap-2" id="story-grid">{stories.map(story => <StoryCard key={story.slug} story={story} />)}</div>
+                <div className="grid" id="story-grid">{stories.map(story => <StoryCard key={story.slug} story={story} />)}</div>
                 <p id="filter-empty" hidden>There are no stories in this topic yet.</p>
               </section>
               <section className="mt-5" id="all-bookmarks" aria-labelledby="all-bookmarks-title" hidden>
