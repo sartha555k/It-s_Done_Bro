@@ -31,6 +31,9 @@ function StoryMeta({ story }) {
 
 export default async function StoryPage({ params }) {
   const story = await getStory(params);
+  const position = stories.indexOf(story);
+  const previous = stories[position - 1];
+  const next = stories[position + 1];
   return (
     <SiteFrame>
       <main id="main" className="frame article-page" data-article={story.slug}>
@@ -65,6 +68,20 @@ export default async function StoryPage({ params }) {
               </div>
             </div>
           </article>
+          <nav className="story-navigation reading-column mx-auto max-w-[680px]" aria-label="Browse stories">
+            {previous && (
+              <a href={storyPath(previous)} rel="prev">
+                <span><Icon name="back" /> Previous story</span>
+                <strong>{previous.title}</strong>
+              </a>
+            )}
+            {next && (
+              <a className="next-story" href={storyPath(next)} rel="next">
+                <span>Next story <Icon name="arrow" /></span>
+                <strong>{next.title}</strong>
+              </a>
+            )}
+          </nav>
           <Discussion />
         </main>
     </SiteFrame>

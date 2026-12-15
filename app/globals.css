@@ -340,6 +340,22 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .article-contents ul { @apply list-none p-0; margin: 10px 0 0; }
 .article-contents a { @apply block; font-size: 13px; padding-block: 5px; }
 .article-contents a:hover { @apply underline text-accent; text-underline-offset: 3px; }
+.story-navigation {
+  @apply grid border-y border-solid border-rule mt-10;
+  gap: 0 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.story-navigation a { @apply grid gap-1 px-2 py-4; align-content: start; }
+.story-navigation a:hover { @apply text-accent; }
+.story-navigation a span { @apply flex items-center gap-2 text-muted; font-size: 12px; }
+.story-navigation a svg { width: 15px; height: 15px; }
+.story-navigation strong { @apply font-serif font-normal; font-size: 27px; line-height: 1.05; }
+.story-navigation .next-story { grid-column: 2; }
+@media (max-width: 440px) {
+  .story-navigation { grid-template-columns: minmax(0, 1fr); }
+  .story-navigation .next-story { grid-column: auto; }
+  .story-navigation a + a { @apply border-t border-solid border-rule; }
+}
 .reading-progress { @apply fixed inset-x-0 top-0 bg-accent pointer-events-none; z-index: 4; height: 3px; transform: scaleX(var(--reading-progress, 0)); transform-origin: left; }
 .article-body section + section { margin-top: 39px; }
 .article-body h2, .info-page h2 { font-size: 42px; margin-bottom: 13px; }
@@ -509,6 +525,24 @@ small { @apply text-muted; }
 
   :root:active-view-transition-type(session)::view-transition-old(root) { animation: journal-fade-out 170ms ease-out both; }
   :root:active-view-transition-type(session)::view-transition-new(root) { animation: journal-fade-in 210ms ease-out both; }
+
+  :root { --book-spine: left center; --book-angle: -88deg; }
+  :root:active-view-transition-type(book-previous) { --book-spine: right center; --book-angle: 88deg; }
+  :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-old(root) {
+    z-index: 1;
+    transform-origin: var(--book-spine);
+    animation: lift-book-leaf 460ms cubic-bezier(.45, .02, .28, 1) both;
+  }
+  :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-new(root) {
+    animation: settle-book-page 460ms var(--ease-decelerate) both;
+  }
+  :root:active-view-transition-type(book-open)::view-transition-new(root) {
+    transform-origin: var(--book-spine);
+    animation: open-book-leaf 460ms cubic-bezier(.2, .68, .25, 1) both;
+  }
+  :root:active-view-transition-type(book-open)::view-transition-old(root) {
+    animation: journal-fade-out 460ms ease-in both;
+  }
 }
 
 @keyframes preview-enter {
@@ -532,3 +566,18 @@ small { @apply text-muted; }
 
 @keyframes journal-fade-out { to { opacity: 0; } }
 @keyframes journal-fade-in { from { opacity: 0; } }
+
+@keyframes lift-book-leaf {
+  from { transform: perspective(190vmax) rotateY(0deg); }
+  to { transform: perspective(190vmax) rotateY(var(--book-angle)); opacity: .68; }
+}
+
+@keyframes open-book-leaf {
+  from { transform: perspective(190vmax) rotateY(var(--book-angle)); opacity: .62; }
+  to { transform: perspective(190vmax) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes settle-book-page {
+  from { opacity: .75; }
+  to { opacity: 1; }
+}
