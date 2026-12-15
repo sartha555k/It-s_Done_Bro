@@ -486,33 +486,29 @@ small { @apply text-muted; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
-/* The outgoing view opens onto the navy layer before the incoming view expands. */
-@property --page-iris {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   #story-preview-popover:not([hidden]) .quick-preview-panel { animation: preview-enter 180ms var(--ease-decelerate) both; }
   .hero-link svg { transition: translate 200ms var(--ease-decelerate); }
   .hero-link:hover svg { translate: 2px -2px; }
   @view-transition { navigation: auto; }
 
-  ::view-transition {
-    background: var(--color-navy) conic-gradient(#23326b 25%, transparent 0 50%, #23326b 0 75%, transparent 0) 50% / 8px 8px;
-  }
+  :root { --page-drift: 12px; }
+  :root[data-journal-view="feed"] { --page-drift: -12px; }
+  .site-header { view-transition-name: journal-masthead; }
 
+  ::view-transition { background: var(--color-paper); }
   ::view-transition-group(root) { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
-  ::view-transition-old(root) {
-    mask-image: radial-gradient(circle at center, transparent max(0px, calc(var(--page-iris) - 4px)), black calc(var(--page-iris) + 4px));
-    animation: cover-page 195ms cubic-bezier(.45, .05, .45, 1) both;
-  }
+  ::view-transition-old(root) { animation: turn-page-out 350ms var(--ease-decelerate) both; }
+  ::view-transition-new(root) { animation: turn-page-in 350ms var(--ease-decelerate) both; }
+  :root[data-journal-view="feed"]::view-transition-new(root) { animation-name: turn-page-back; }
 
-  ::view-transition-new(root) {
-    animation: uncover-page 270ms var(--ease-decelerate) 155ms both;
-  }
+  ::view-transition-group(journal-masthead) { z-index: 1; animation-duration: 200ms; }
+  ::view-transition-old(journal-masthead) { animation: journal-fade-out 120ms ease-out both; }
+  ::view-transition-new(journal-masthead) { animation: journal-fade-in 190ms ease-out both; }
+
+  :root:active-view-transition-type(session)::view-transition-old(root) { animation: journal-fade-out 170ms ease-out both; }
+  :root:active-view-transition-type(session)::view-transition-new(root) { animation: journal-fade-in 210ms ease-out both; }
 }
 
 @keyframes preview-enter {
@@ -520,12 +516,19 @@ small { @apply text-muted; }
   to { opacity: 1; translate: 0 0; }
 }
 
-@keyframes cover-page {
-  from { --page-iris: 0px; filter: blur(0); }
-  to { --page-iris: 78vmax; filter: blur(3px); }
+@keyframes turn-page-out {
+  to { transform: translateX(calc(-1 * var(--page-drift))); opacity: .7; }
 }
 
-@keyframes uncover-page {
-  from { clip-path: circle(0 at center); filter: blur(3px); }
-  to { clip-path: circle(78vmax at center); filter: blur(0); }
+@keyframes turn-page-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
 }
+
+@keyframes turn-page-back {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes journal-fade-out { to { opacity: 0; } }
+@keyframes journal-fade-in { from { opacity: 0; } }
