@@ -1,0 +1,72 @@
+import { notFound } from 'next/navigation';
+import SiteFrame from '../../../components/site-frame.jsx';
+import Discussion from '../../../components/discussion.jsx';
+import StoryOpinion from '../../../components/story-opinion.jsx';
+import { Icon, StoryDate, StoryImage, Topic } from '../../../components/journal-ui.jsx';
+import { stories } from '../../../stories.mjs';
+import { storyPath } from '../../../lib/journal.mjs';
+import { journalMetadata } from '../../../lib/metadata.mjs';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return stories.map(({ slug }) => ({ slug }));
+}
+
+async function getStory(params) {
+  const { slug } = await params;
+  const story = stories.find(item => item.slug === slug);
+  if (!story) notFound();
+  return story;
+}
+
+export async function generateMetadata({ params }) {
+  const story = await getStory(params);
+  return journalMetadata({ path: storyPath(story), story });
+}
+
+function StoryMeta({ story }) {
+  return <div className="story-meta"><span>{story.author}</span><span className="meta-dot" /><StoryDate date={story.date} /><span className="meta-dot" /><span>{story.minutes} min read</span></div>;
+}
+
+export default async function StoryPage({ params }) {
+  const story = await getStory(params);
+  return (
+    <SiteFrame>
+      <main id="main" className="frame article-page" data-article={story.slug}>
+          <span className="reading-progress" data-reading-progress aria-hidden="true" />
+          <a className="text-link back-link" href="/#stories"><Icon name="back" /> All stories</a>
+          <article>
+            <header className="article-heading">
+              <h1>{story.title}</h1>
+              <p>{story.description}</p>
+              <div className="article-details">
+                <div className="article-byline"><Topic topic={story.topic} /><StoryMeta story={story} /></div>
+                <div className="article-opinion"><StoryOpinion slug={story.slug} variant="article" /></div>
+              </div>
+            </header>
+            <div className="article-cover"><StoryImage story={story} eager /></div>
+            <div className="article-reading">
+              <nav className="article-contents" aria-labelledby="article-contents-title">
+                <h2 id="article-contents-title">In this story</h2>
+                <ul>
+                  {story.body.map(([heading], index) => (
+                    <li key={heading}><a href={`#section-${index + 1}`}>{heading}</a></li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="article-body">
+                {story.body.map(([heading, ...paragraphs], index) => (
+                  <section key={heading} id={`section-${index + 1}`}>
+                    <h2>{heading}</h2>
+                    {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                  </section>
+                ))}
+              </div>
+            </div>
+          </article>
+          <Discussion />
+        </main>
+    </SiteFrame>
+  );
+}
