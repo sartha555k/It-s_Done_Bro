@@ -345,7 +345,8 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .article-contents a { @apply block; font-size: 13px; padding-block: 5px; }
 .article-contents a:hover { @apply underline text-accent; text-underline-offset: 3px; }
 .story-navigation {
-  @apply grid border-y border-solid border-rule mt-10;
+  @apply grid mt-10;
+  border-block: 1px solid var(--color-rule);
   gap: 0 22px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -358,31 +359,43 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 @media (max-width: 440px) {
   .story-navigation { grid-template-columns: minmax(0, 1fr); }
   .story-navigation .next-story { grid-column: auto; }
-  .story-navigation a + a { @apply border-t border-solid border-rule; }
+  .story-navigation a + a { border-top: 1px solid var(--color-rule); }
 }
 .reading-progress { @apply fixed inset-x-0 top-0 bg-accent pointer-events-none; z-index: 4; height: 3px; transform: scaleX(var(--reading-progress, 0)); transform-origin: left; }
 .article-body section + section { margin-top: 39px; }
 .article-body h2, .info-page h2 { font-size: 42px; margin-bottom: 13px; }
 .article-body p + p { @apply mt-4; }
-.discussion { margin-top: 47px; }
-.article-actions { @apply flex flex-wrap gap-2 border-y border-solid border-rule mb-9; padding-block: 15px; }
+.discussion { margin-top: 24px; }
+.article-actions { @apply flex flex-wrap gap-2; margin-bottom: clamp(26px, 5vw, 42px); }
 .article-actions button[aria-pressed="true"] { @apply text-accent bg-accent-tint; border-color: #aebce9; }
 .article-actions button[aria-pressed="true"] svg { fill: currentColor; }
-.discussion h2 { @apply mb-2.5; font-size: 45px; }
-#comment-empty { @apply text-muted; }
+.comment-section { scroll-margin-block-start: 24px; }
+.comment-heading { @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2; margin-bottom: 14px; }
+.comment-heading h2 { font-size: clamp(38px, 5vw, 48px); }
+#comment-count { @apply text-muted tabular-nums; font-size: 13px; }
+.comment-thread { @apply bg-canvas rounded-xl; padding-inline: clamp(12px, 3vw, 22px); }
+#comment-empty { @apply text-muted; padding-block: 21px; font-size: 14px; }
 .comment-list[data-scrollable] {
   @apply relative overflow-y-auto;
   max-block-size: var(--comment-window-height);
-  padding-inline-end: 10px;
+  padding-inline-end: 8px;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
+  scrollbar-color: #b4b2ad transparent;
 }
-.comment-list li { @apply border-b border-solid border-rule; padding: 14px 0; }
-.comment-list p { @apply whitespace-pre-wrap wrap-anywhere; }
-.comment-list time { @apply text-muted ml-2; font-size: 12px; }
-.comment-scroll { @apply flex mx-auto mt-2 text-accent; min-width: 36px; min-height: 36px; }
-.comment-scroll[aria-disabled="true"] { @apply text-muted bg-transparent cursor-default; opacity: .55; }
-#comment-form { margin-top: 23px; }
+.comment-list li { @apply grid items-start gap-2.5; grid-template-columns: auto minmax(0, 1fr); padding-block: 13px; }
+.comment-list li + li { border-top: 1px solid var(--color-rule); }
+.comment-avatar { @apply grid place-items-center rounded-full bg-accent-tint text-accent-strong font-bold; width: 32px; height: 32px; font-size: 13px; }
+.comment-meta { @apply flex flex-wrap justify-between gap-x-3 items-baseline; margin-bottom: 3px; }
+.comment-meta strong { @apply wrap-anywhere; font-size: 14px; }
+.comment-meta time { @apply text-muted tabular-nums; font-size: 12px; }
+.comment-entry p { @apply whitespace-pre-wrap wrap-anywhere; font-size: 14px; line-height: 1.55; }
+.comment-scroll { @apply flex mx-auto text-accent-strong; min-height: 40px; margin-block: 2px; }
+.comment-scroll:hover { @apply bg-accent-tint; }
+.comment-scroll[aria-disabled="true"] { @apply text-muted bg-transparent cursor-default; }
+.comment-composer { margin-top: 22px; }
+.comment-composer textarea { @apply border-rule; min-height: 96px; }
+.comment-composer button[type="submit"] { @apply justify-self-end; }
 
 .info-page { padding-top: clamp(40px, 7vw, 94px); min-height: 51vh; }
 .info-page h2 { margin-top: 27px; }

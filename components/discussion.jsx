@@ -8,14 +8,19 @@ export default function Discussion() {
         <BookmarkButton />
         <button id="share-story" className="button quiet" type="button"><Icon name="share" /> Share</button>
       </div>
-      <section id="comments" aria-labelledby="comments-heading">
-        <h2 id="comments-heading">In the comments</h2>
-        <p id="comment-empty">Be the first to leave a comment.</p>
-        <ul id="comment-list" className="comment-list m-0 list-none p-0"></ul>
-        <button id="comment-scroll" className="icon-button quiet comment-scroll" type="button" aria-label="Scroll to more comments" aria-controls="comment-list" hidden>
-          <Icon name="chevronDown" />
-        </button>
-        <form id="comment-form" className="stack">
+      <section id="comments" className="comment-section" aria-labelledby="comments-heading">
+        <header className="comment-heading">
+          <h2 id="comments-heading">In the comments</h2>
+          <span id="comment-count" hidden></span>
+        </header>
+        <div className="comment-thread">
+          <p id="comment-empty">Be the first to leave a comment.</p>
+          <ul id="comment-list" className="comment-list m-0 list-none p-0" role="list"></ul>
+          <button id="comment-scroll" className="button comment-scroll" type="button" aria-controls="comment-list" hidden>
+            <span>More comments</span><Icon name="chevronDown" />
+          </button>
+        </div>
+        <form id="comment-form" className="stack comment-composer">
           <label htmlFor="comment">Your comment</label>
           <textarea id="comment" name="comment" rows="3" required maxLength="1200" placeholder="What stayed with you?"></textarea>
           <button className="button primary" type="submit">Post comment <Icon name="arrow" /></button>
