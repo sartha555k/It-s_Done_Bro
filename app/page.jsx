@@ -139,8 +139,11 @@ export default function HomePage() {
                     <h3 id="check-in-title">Check-in streak</h3>
                     <span id="check-in-streak"></span>
                   </div>
-                  <ol id="check-in-days" className="check-in-days" aria-label="Last 30 days, oldest to newest" role="list"></ol>
-                  <small>Last 30 days</small>
+                  <div className="check-in-weekdays" aria-hidden="true">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                  </div>
+                  <ol id="check-in-days" className="check-in-days" aria-labelledby="check-in-month" role="list"></ol>
+                  <small id="check-in-month"></small>
                 </section>
               </section>
               <section className="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
