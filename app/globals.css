@@ -526,22 +526,46 @@ small { @apply text-muted; }
   :root:active-view-transition-type(session)::view-transition-old(root) { animation: journal-fade-out 170ms ease-out both; }
   :root:active-view-transition-type(session)::view-transition-new(root) { animation: journal-fade-in 210ms ease-out both; }
 
-  :root { --book-spine: left center; --book-angle: -88deg; }
-  :root:active-view-transition-type(book-previous) { --book-spine: right center; --book-angle: 88deg; }
-  :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-old(root) {
-    z-index: 1;
-    transform-origin: var(--book-spine);
-    animation: lift-book-leaf 460ms cubic-bezier(.45, .02, .28, 1) both;
-  }
-  :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-new(root) {
-    animation: settle-book-page 460ms var(--ease-decelerate) both;
-  }
-  :root:active-view-transition-type(book-open)::view-transition-new(root) {
-    transform-origin: var(--book-spine);
-    animation: open-book-leaf 460ms cubic-bezier(.2, .68, .25, 1) both;
-  }
-  :root:active-view-transition-type(book-open)::view-transition-old(root) {
-    animation: journal-fade-out 460ms ease-in both;
+  @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+    :root {
+      --book-hinge: 0%;
+      --book-direction: 1;
+      --book-duration: 540ms;
+    }
+    :root:active-view-transition-type(book-previous) {
+      --book-hinge: 100%;
+      --book-direction: -1;
+    }
+
+    :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-old(root),
+    :root:active-view-transition-type(book-open)::view-transition-new(root) {
+      /* The top corner leads, and the free edge bows before the lower corner follows. */
+      --leaf-top: calc(var(--book-hinge) + var(--book-direction) * (var(--paper-edge) - var(--paper-flex)));
+      --leaf-bottom: calc(var(--book-hinge) + var(--book-direction) * (var(--paper-edge) + var(--paper-flex)));
+      --leaf-bow: calc(var(--book-hinge) + var(--book-direction) * (var(--paper-edge) + 2 * var(--paper-flex)));
+      clip-path: shape(
+        from var(--book-hinge) 0,
+        line to var(--leaf-top) 0,
+        curve to var(--leaf-bottom) 100% with var(--leaf-bow) 30% / var(--leaf-bow) 76%,
+        line to var(--book-hinge) 100%,
+        close
+      );
+      z-index: 1;
+      transform-origin: var(--book-hinge) center;
+      animation: turn-paper-leaf var(--book-duration) both;
+    }
+
+    :root:active-view-transition-type(book-open)::view-transition-new(root) {
+      animation-direction: reverse;
+    }
+
+    :root:is(:active-view-transition-type(book-next), :active-view-transition-type(book-previous), :active-view-transition-type(book-close))::view-transition-new(root) {
+      animation: settle-paper-shadow var(--book-duration) ease-out both;
+    }
+
+    :root:active-view-transition-type(book-open)::view-transition-old(root) {
+      animation: settle-paper-shadow var(--book-duration) ease-out reverse both;
+    }
   }
 }
 
@@ -567,17 +591,57 @@ small { @apply text-muted; }
 @keyframes journal-fade-out { to { opacity: 0; } }
 @keyframes journal-fade-in { from { opacity: 0; } }
 
-@keyframes lift-book-leaf {
-  from { transform: perspective(190vmax) rotateY(0deg); }
-  to { transform: perspective(190vmax) rotateY(var(--book-angle)); opacity: .68; }
+@property --paper-edge {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
 }
 
-@keyframes open-book-leaf {
-  from { transform: perspective(190vmax) rotateY(var(--book-angle)); opacity: .62; }
-  to { transform: perspective(190vmax) rotateY(0deg); opacity: 1; }
+@property --paper-flex {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
 
-@keyframes settle-book-page {
-  from { opacity: .75; }
-  to { opacity: 1; }
+@keyframes turn-paper-leaf {
+  0% {
+    --paper-edge: 100%;
+    --paper-flex: 0%;
+    filter: brightness(1);
+    transform: none;
+  }
+  22% {
+    --paper-edge: 91%;
+    --paper-flex: 8%;
+    filter: brightness(1.035);
+    transform: scale(.99, 1.025) skewY(calc(var(--book-direction) * -1deg));
+  }
+  52% {
+    --paper-edge: 48%;
+    --paper-flex: 12%;
+    filter: brightness(.96);
+    transform: scale(.92, 1.08) skewY(calc(var(--book-direction) * -3deg));
+  }
+  79% {
+    --paper-edge: 10%;
+    --paper-flex: 3%;
+    filter: brightness(.94);
+    transform: scale(.97, 1.025) skewY(calc(var(--book-direction) * 1deg));
+  }
+  92% {
+    --paper-edge: 0%;
+    --paper-flex: 1%;
+    filter: brightness(.98);
+    transform: none;
+  }
+  100% {
+    --paper-edge: 0%;
+    --paper-flex: 0%;
+    filter: brightness(1);
+  }
+}
+
+@keyframes settle-paper-shadow {
+  0%, 100% { filter: brightness(1); }
+  35% { filter: brightness(.93); }
 }
