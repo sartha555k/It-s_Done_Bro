@@ -134,6 +134,14 @@ export default function HomePage() {
                   <div><strong data-profile-name></strong><small>Reader</small></div>
                 </div>
                 <button className="button quiet" type="button" data-open-profile>Edit profile <Icon name="diagonal" /></button>
+                <section className="reader-check-ins" id="reader-check-ins" aria-labelledby="check-in-title" hidden>
+                  <div className="check-in-heading">
+                    <h3 id="check-in-title">Check-in streak</h3>
+                    <span id="check-in-streak"></span>
+                  </div>
+                  <ol id="check-in-days" className="check-in-days" aria-label="Last 30 days, oldest to newest" role="list"></ol>
+                  <small>Last 30 days</small>
+                </section>
               </section>
               <section className="side-panel bookmark-panel" id="bookmarks" aria-labelledby="bookmarks-title">
                 <div className="flex items-center justify-between gap-2.5"><h2 id="bookmarks-title">Bookmarks</h2><span className="bookmark-count" id="bookmark-count">0</span></div>

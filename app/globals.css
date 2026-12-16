@@ -185,6 +185,21 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .reader-identity { @apply flex items-center gap-2.5 min-w-0; margin: 17px 0; }
 .reader-identity > div { @apply min-w-0; }
 .reader-panel .button { @apply justify-between w-full; min-height: 37px; font-size: 13px; }
+.reader-check-ins { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-dashboard-rule); }
+.check-in-heading { @apply flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1; }
+.check-in-heading h3 { @apply font-sans font-bold; font-size: 13px; letter-spacing: 0; }
+#check-in-streak { @apply text-accent-strong tabular-nums font-bold; font-size: 12px; }
+.check-in-days {
+  @apply grid list-none p-0;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px 0;
+  margin: 12px 0 6px;
+  max-width: 220px;
+}
+.check-in-dot { width: 9px; height: 9px; border: 1px solid var(--color-muted); border-radius: 50%; }
+.check-in-dot[data-checked-in] { @apply bg-accent border-accent; }
+.check-in-dot[aria-current="date"] { outline: 1px solid var(--color-accent); outline-offset: 2px; }
+.reader-check-ins small { @apply text-muted; font-size: 11px; }
 .bookmark-count { @apply bg-accent-tint text-accent-strong tabular-nums font-bold; padding: 2px 8px; border-radius: 20px; font-size: 12px; }
 .bookmark-empty { @apply grid justify-items-start text-muted; gap: 7px; padding-top: 17px; font-size: 13px; }
 .bookmark-empty svg { @apply text-accent; }
