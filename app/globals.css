@@ -370,9 +370,18 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .article-actions button[aria-pressed="true"] svg { fill: currentColor; }
 .discussion h2 { @apply mb-2.5; font-size: 45px; }
 #comment-empty { @apply text-muted; }
+.comment-list[data-scrollable] {
+  @apply relative overflow-y-auto;
+  max-block-size: var(--comment-window-height);
+  padding-inline-end: 10px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
 .comment-list li { @apply border-b border-solid border-rule; padding: 14px 0; }
 .comment-list p { @apply whitespace-pre-wrap wrap-anywhere; }
 .comment-list time { @apply text-muted ml-2; font-size: 12px; }
+.comment-scroll { @apply flex mx-auto mt-2 text-accent; min-width: 36px; min-height: 36px; }
+.comment-scroll[aria-disabled="true"] { @apply text-muted bg-transparent cursor-default; opacity: .55; }
 #comment-form { margin-top: 23px; }
 
 .info-page { padding-top: clamp(40px, 7vw, 94px); min-height: 51vh; }

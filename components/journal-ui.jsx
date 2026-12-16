@@ -4,6 +4,7 @@ const symbols = {
   arrow: <> <path d="M4 12h15m-6-6 6 6-6 6"/> </>,
   diagonal: <> <path d="M6 18 18 6M8 6h10v10"/> </>,
   back: <> <path d="M20 12H5m6 6-6-6 6-6"/> </>,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   search: <> <circle cx="10.7" cy="10.7" r="6.2"/><path d="m15.3 15.3 4.3 4.3"/> </>,
   user: <> <circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/> </>,
   grid: <> <rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/> </>,
