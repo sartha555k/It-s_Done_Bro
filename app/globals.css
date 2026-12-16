@@ -162,7 +162,7 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
   scroll-padding-block: 8px;
 }
 .dashboard-feed:focus-visible, .dashboard-workspace:focus-visible { outline-offset: -2px; }
-.feed-footer { @apply mt-5 border-t border-solid border-dashboard-rule pt-3; }
+.feed-footer { @apply mt-5 pt-3; }
 .left-sidebar, .right-sidebar { @apply min-w-0; }
 .left-sidebar { @apply grid; gap: 22px; }
 .sidebar-profile { @apply flex items-center min-w-0 w-full border-0 border-b border-solid border-dashboard-rule text-ink bg-transparent text-left; gap: 7px; padding: 10px 6px; }
@@ -313,7 +313,7 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .topic-label[data-tone="design"] { background: #e6eaff; color: #333d86; }
 .topic-label[data-tone="life"] { background: #e4ebe2; color: #35583a; }
 .topic-label[data-tone="notes"] { background: #f1e5dc; color: #854621; }
-.footer { @apply border-t border-solid border-rule flex justify-between; margin-top: 82px; gap: 22px; padding-block: 31px 39px; }
+.footer { @apply flex justify-between; margin-top: 82px; gap: 22px; padding-block: 31px 39px; }
 .footer p, .footer nav { @apply text-muted; font-size: 14px; }
 .footer p { margin-top: 7px; }
 .footer nav { @apply flex flex-wrap; gap: 13px 23px; }
