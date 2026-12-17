@@ -37,16 +37,21 @@ function Login() {
       <div className="login-form-side">
         <Brand />
         <div className="login-copy">
-          <h1 id="login-title">Sign in to<br />the journal<span>.</span></h1>
-          <p>Choose a username to open your reading room.</p>
-          <form id="demo-login-form" className="stack">
+          <h1 id="login-title"><span id="reader-auth-heading">Sign in to</span><br />the journal<span>.</span></h1>
+          <form id="reader-auth-form" className="stack" method="post" action="/api/reader-auth/">
             <label htmlFor="demo-username">Username</label>
-            <input id="demo-username" name="username" required pattern={usernamePattern} title="Use 3–24 letters only." autoComplete="nickname" placeholder="e.g. curiousreader" aria-describedby="demo-login-note" />
-            <button className="button primary" type="submit">Enter the journal <Icon name="arrow" /></button>
-            <button className="button quiet" type="button" id="demo-account">Try the demo</button>
+            <input id="demo-username" name="username" required pattern={usernamePattern} title="Use 3–24 letters only." autoComplete="username" />
+            <label htmlFor="reader-password">Password</label>
+            <input id="reader-password" name="password" type="password" required autoComplete="current-password" aria-describedby="reader-password-help" />
+            <small id="reader-password-help" hidden>Use 15–128 characters.</small>
+            <p id="reader-auth-error" role="alert" hidden></p>
+            <button className="button primary" type="submit" id="reader-auth-submit"><span>Sign in</span><Icon name="arrow" /></button>
           </form>
-          <p className="login-note" id="demo-login-note">Demo login. Use 3–24 letters only.</p>
-          <noscript><p>Enable JavaScript to use the demo login.</p></noscript>
+          <div className="reader-auth-links">
+            <button className="button quiet" type="button" id="reader-auth-switch">Create an account</button>
+            <button className="button quiet" type="button" id="demo-account">Try the demo</button>
+          </div>
+          <noscript><p>Enable JavaScript to sign in or create an account.</p></noscript>
         </div>
         <p className="login-caption">An independent journal.</p>
       </div>
@@ -134,6 +139,7 @@ export default function HomePage() {
                   <div><strong data-profile-name></strong><small>Reader</small></div>
                 </div>
                 <button className="button quiet" type="button" data-open-profile>Edit profile <Icon name="diagonal" /></button>
+                <a className="text-link reader-account-link" href="/#sign-in">Sign in or create an account <Icon name="arrow" /></a>
                 <section className="reader-check-ins" id="reader-check-ins" aria-labelledby="check-in-title" hidden>
                   <div className="check-in-heading">
                     <h3 id="check-in-title">Check-in streak</h3>

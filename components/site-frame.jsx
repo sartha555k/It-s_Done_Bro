@@ -31,12 +31,17 @@ export default function SiteFrame({ children, active, homePage = false }) {
       </dialog>
       <dialog id="profile-dialog" aria-labelledby="profile-heading">
         <div className="dialog-top"><h2 id="profile-heading">Reader profile</h2><button className="icon-button" data-close aria-label="Close profile"><Icon name="close" /></button></div>
-        <p>Choose a username to react and join the conversation.</p>
+        <div id="reader-account-profile" className="stack" hidden>
+          <p id="reader-account-name"></p>
+          <button className="button quiet" type="button" data-account-sign-out>Sign out <Icon name="exit" /></button>
+        </div>
         <form id="profile-form" className="stack">
+          <p>Choose a local username to react and join the conversation.</p>
           <label htmlFor="username">Username</label>
           <input id="username" name="username" required pattern={usernamePattern} title="Use 3–24 letters only." autoComplete="nickname" aria-describedby="username-help" />
           <small id="username-help">Use 3–24 letters only. Saved on this device.</small>
           <button className="button primary" type="submit">Save profile <Icon name="arrow" /></button>
+          <a className="text-link" href="/#sign-in">Sign in or create an account <Icon name="arrow" /></a>
         </form>
       </dialog>
       <dialog id="share-dialog" aria-labelledby="share-heading">

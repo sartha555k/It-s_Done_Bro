@@ -103,11 +103,15 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .login-form-side { @apply grid items-center min-w-0; grid-template-rows: auto 1fr auto; padding: clamp(24px, 4.4vw, 62px); }
 .login-copy { width: min(100%, 375px); margin: 35px auto; }
 .login-copy h1 { font-size: clamp(56px, 6vw, 87px); }
-.login-copy h1 span { @apply text-accent; }
+.login-copy h1 span:last-child { @apply text-accent; }
 .login-copy p { @apply text-muted; margin-top: 15px; }
 .login-copy .stack { @apply gap-2.5; margin-top: 25px; }
 .login-copy .stack .button { @apply justify-self-stretch; min-height: 46px; }
 .login-copy .primary { @apply justify-between; }
+.reader-auth-links { @apply flex flex-wrap gap-2; margin-top: 12px; }
+#reader-password-help { @apply text-muted; }
+.login-copy #reader-auth-error { color: #a12828; margin: 0; font-size: 14px; }
+#reader-auth-submit:disabled { @apply opacity-60 cursor-wait; }
 .login-copy .login-note, .login-caption { @apply text-muted; font-size: 13px; }
 .login-preview { @apply self-center grid content-center min-w-0 rounded-2xl bg-navy text-white; min-height: 420px; margin: 32px clamp(16px, 3.4vw, 54px) 32px 0; padding: clamp(20px, 3.6vw, 53px); }
 .login-preview > * { @apply mx-auto; width: min(100%, 510px); }
@@ -185,6 +189,8 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .reader-identity { @apply flex items-center gap-2.5 min-w-0; margin: 17px 0; }
 .reader-identity > div { @apply min-w-0; }
 .reader-panel .button { @apply justify-between w-full; min-height: 37px; font-size: 13px; }
+.reader-account-link { @apply mt-2; font-size: 12px; }
+:root[data-account-reader] .reader-account-link { @apply hidden; }
 .reader-check-ins { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-dashboard-rule); }
 .check-in-heading { @apply flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1; }
 .check-in-heading h3 { @apply font-sans font-bold; font-size: 13px; letter-spacing: 0; }
