@@ -102,73 +102,8 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .login-page { @apply grid bg-paper; min-height: 100svh; grid-template-columns: minmax(360px, .9fr) 1.1fr; }
 .login-form-side { @apply grid items-center min-w-0; grid-template-rows: auto 1fr auto; padding: clamp(24px, 4.4vw, 62px); }
 .login-copy { width: min(100%, 375px); margin: 35px auto; }
-.login-intro { @apply grid items-end gap-2; grid-template-columns: minmax(0, 1fr) auto; }
-.login-copy h1 { font-size: clamp(45px, 5.8vw, 80px); }
+.login-copy h1 { font-size: clamp(56px, 6vw, 87px); }
 .login-copy h1 span:last-child { @apply text-accent; }
-.login-owl {
-  @apply relative self-center;
-  font-size: clamp(12px, 1.4vw, 16px);
-  width: 5em;
-  height: 4.65em;
-}
-.login-owl-face {
-  @apply absolute grid place-content-center bg-navy;
-  grid-template-columns: repeat(2, 1.65em);
-  width: 4.6em;
-  height: 3.55em;
-  inset: .35em .2em auto;
-  border-radius: 30% 30% 42% 42%;
-}
-.login-owl-face::before, .login-owl-face::after {
-  @apply absolute bg-navy;
-  content: "";
-  width: 1.15em;
-  height: 1.15em;
-  top: -.18em;
-  border-radius: .2em .6em .25em;
-}
-.login-owl-face::before { left: .24em; rotate: -12deg; }
-.login-owl-face::after { right: .24em; transform: scaleX(-1) rotate(-12deg); }
-.login-owl-eye {
-  @apply relative grid place-items-center rounded-full bg-accent-tint;
-  z-index: 1;
-  height: 1.65em;
-  outline: 1px solid var(--color-navy);
-}
-.login-owl-pupil {
-  @apply rounded-full bg-navy;
-  width: .72em;
-  height: .72em;
-  box-shadow: inset -.12em .13em 0 -.04em #8199f1;
-}
-.login-copy:has(#demo-username:focus) .login-owl-pupil { translate: var(--owl-look-x, 0) .16em; }
-.login-copy:has(#reader-password:focus) .login-owl-eye { scale: 1 .18; }
-.login-copy:has(#reader-password:focus) .login-owl-pupil { opacity: 0; }
-.login-owl-beak {
-  @apply absolute;
-  z-index: 1;
-  left: 50%;
-  top: 62%;
-  translate: -50%;
-  rotate: 45deg;
-  width: .56em;
-  height: .56em;
-  border-radius: .12em .12em .26em .12em;
-  background: #e7ad56;
-}
-.login-owl-book {
-  @apply absolute bg-accent;
-  inset: 3.25em .62em .15em;
-  border-radius: .28em;
-  clip-path: polygon(0 0, 50% 18%, 100% 0, 100% 82%, 50% 100%, 0 82%);
-}
-.login-owl-book::after {
-  @apply absolute bg-accent-tint;
-  content: "";
-  width: 1px;
-  inset: 16% auto 0 50%;
-  opacity: .6;
-}
 .login-copy p { @apply text-muted; margin-top: 15px; }
 .login-copy .stack { @apply gap-2.5; margin-top: 25px; }
 .login-copy .stack .button { @apply justify-self-stretch; min-height: 46px; }
@@ -618,8 +553,6 @@ small { @apply text-muted; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .login-owl-eye { transition: scale 170ms var(--ease-decelerate); }
-  .login-owl-pupil { transition: translate 145ms var(--ease-decelerate), opacity 100ms ease-out; }
   #story-preview-popover:not([hidden]) .quick-preview-panel { animation: preview-enter 200ms var(--ease-decelerate) both; }
   .hero-art img, .dashboard-feed .feed-thumbnail img { transition: scale 420ms var(--ease-decelerate); }
   .dashboard-feed .feed-card, .story-navigation a, .filters button { transition: background-color 170ms ease-out, color 170ms ease-out, border-color 170ms ease-out; }

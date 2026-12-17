@@ -37,17 +37,7 @@ function Login() {
       <div className="login-form-side">
         <Brand />
         <div className="login-copy">
-          <div className="login-intro">
-            <h1 id="login-title"><span id="reader-auth-heading">Sign in to</span><br />the journal<span>.</span></h1>
-            <div className="login-owl" aria-hidden="true">
-              <div className="login-owl-face">
-                <span className="login-owl-eye"><span className="login-owl-pupil"></span></span>
-                <span className="login-owl-eye"><span className="login-owl-pupil"></span></span>
-                <span className="login-owl-beak"></span>
-              </div>
-              <span className="login-owl-book"></span>
-            </div>
-          </div>
+          <h1 id="login-title"><span id="reader-auth-heading">Sign in to</span><br />the journal<span>.</span></h1>
           <form id="reader-auth-form" className="stack" method="post" action="/api/reader-auth/">
             <label htmlFor="demo-username">Username</label>
             <input id="demo-username" name="username" required pattern={usernamePattern} title="Use 3–24 letters only." autoComplete="username" />
