@@ -556,7 +556,7 @@ small { @apply text-muted; }
 }
 
 #reading-dashboard:has(#stories:target) {
-  --cover-edge: 12px;
+  --cover-edge: 19px;
   --cover-bottom: 18px;
   --book-sidebar: clamp(220px, 29%, 332px);
   --book-padding: clamp(19px, 3.1vw, 42px);
@@ -646,7 +646,7 @@ small { @apply text-muted; }
 @media (max-width: 680px) {
   :root[data-journal-view="feed"]:has(#stories:target) #main { @apply overflow-y-auto; scroll-padding-top: 16px; }
   #reading-dashboard:has(#stories:target) {
-    --cover-edge: 8px;
+    --cover-edge: 11px;
     @apply h-auto;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
