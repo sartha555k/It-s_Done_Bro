@@ -4,6 +4,7 @@ import { BookmarkButton, Brand, Icon, StoryDate, StoryImage, Topic } from '../co
 import { stories, topics } from '../stories.mjs';
 import { storyPath, usernamePattern } from '../lib/journal.mjs';
 import { journalMetadata } from '../lib/metadata.mjs';
+import { journalBookPositionScript } from '../lib/journal-entry.mjs';
 
 export const metadata = journalMetadata();
 const featured = stories[0];
@@ -164,6 +165,7 @@ export default function HomePage() {
             </aside>
           </div>
         </div>
+        <script dangerouslySetInnerHTML={{ __html: journalBookPositionScript }} />
         <div id="story-preview-popover" role="dialog" aria-labelledby="quick-preview-title" hidden>
           <div className="quick-preview-panel">
             <img id="quick-preview-cover" width="1440" height="900" alt="" hidden />
