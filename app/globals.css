@@ -557,6 +557,7 @@ small { @apply text-muted; }
 
 #reading-dashboard:has(#stories:target) {
   --cover-edge: 12px;
+  --cover-bottom: 18px;
   --book-sidebar: clamp(220px, 29%, 332px);
   --book-padding: clamp(19px, 3.1vw, 42px);
   @apply relative isolate gap-0;
@@ -566,7 +567,7 @@ small { @apply text-muted; }
   padding: 0;
   border-radius: 15px 15px 19px 19px;
   background: linear-gradient(90deg, #23396f, var(--color-navy) 29%, #2b4785);
-  box-shadow: inset 0 0 0 1px #ffffff24, 0 4px 0 #14234b, 0 21px 34px -17px #1b264b99, 0 4px 13px #1824482b;
+  box-shadow: inset 0 0 0 1px #ffffff30, 0 3px 0 #162550, 0 8px 12px -4px #17264d80, 0 25px 40px -18px #1b264ba1;
 }
 
 #reading-dashboard:has(#stories:target)::before,
@@ -574,21 +575,30 @@ small { @apply text-muted; }
   @apply absolute pointer-events-none;
   content: "";
   z-index: -1;
-  inset-block: 10px 14px;
+  inset-block: 10px var(--cover-bottom);
+  /* Alternating warm edges and thin shadows read as individual sheets. */
+  box-shadow:
+    calc(1px * var(--page-edge-direction)) 2px 0 #dfd3be,
+    calc(3px * var(--page-edge-direction)) 4px 0 #b9aa96,
+    calc(4px * var(--page-edge-direction)) 6px 0 #e8dcc8,
+    calc(6px * var(--page-edge-direction)) 8px 0 #af9f8b,
+    calc(7px * var(--page-edge-direction)) 10px 0 #d5c8b4,
+    calc(8px * var(--page-edge-direction)) 12px 0 #988b7b,
+    calc(7px * var(--page-edge-direction)) 13px 6px #080f23a6;
 }
 
 #reading-dashboard:has(#stories:target)::before {
+  --page-edge-direction: -1;
   inset-inline: var(--cover-edge) calc(100% - var(--book-sidebar));
   border-radius: 8px 13px 2px 8px;
   background: linear-gradient(to right, #ece7dc 0, var(--color-paper) 12px, var(--color-paper) calc(100% - 32px), #ebe5d9 calc(100% - 8px), #cec7b9);
-  box-shadow: -3px 3px 0 #dfd8ca, -5px 5px 0 #bcb5a9;
 }
 
 #reading-dashboard:has(#stories:target)::after {
+  --page-edge-direction: 1;
   inset-inline: var(--book-sidebar) var(--cover-edge);
   border-radius: 13px 8px 8px 2px;
   background: linear-gradient(to right, #cdc6b8, #ece6d9 11px, var(--color-paper) 34px, var(--color-paper) calc(100% - 10px), #ede8de);
-  box-shadow: 3px 3px 0 #e5ded0, 5px 5px 0 #c4bcae;
 }
 
 #reading-dashboard:has(#stories:target) .dashboard-workspace { @apply contents; }
@@ -618,7 +628,7 @@ small { @apply text-muted; }
   grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   padding: 0 var(--book-padding) 23px calc(var(--cover-edge) + var(--book-padding));
-  margin-bottom: 14px;
+  margin-bottom: var(--cover-bottom);
   scrollbar-width: thin;
 }
 #reading-dashboard:has(#stories:target) .side-panel { border: 0; border-top: 1px solid var(--color-rule); padding-block: 12px 8px; }
@@ -627,7 +637,7 @@ small { @apply text-muted; }
 #reading-dashboard:has(#stories:target) .dashboard-feed {
   @apply h-auto min-h-0 self-stretch overflow-y-auto;
   grid-area: 1 / 2 / 3;
-  margin: 10px var(--cover-edge) 14px 0;
+  margin: 10px var(--cover-edge) var(--cover-bottom) 0;
   padding: 20px var(--book-padding) 25px;
   scroll-padding-block: 22px;
   scrollbar-gutter: auto;
@@ -640,10 +650,14 @@ small { @apply text-muted; }
     @apply h-auto;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    padding-block: 10px 14px;
+    padding-block: 10px var(--cover-bottom);
   }
   #reading-dashboard:has(#stories:target)::before { content: none; }
-  #reading-dashboard:has(#stories:target)::after { inset-inline: var(--cover-edge); border-radius: 9px; }
+  #reading-dashboard:has(#stories:target)::after {
+    inset-inline: var(--cover-edge);
+    border-radius: 9px;
+    box-shadow: 0 2px 0 1px #dfd3be, 0 4px 0 2px #b9aa96, 0 6px 0 3px #e8dcc8, 0 8px 0 4px #a69783, 0 11px 5px #080f23a6;
+  }
   #reading-dashboard:has(#stories:target) .left-sidebar {
     padding: 12px calc(var(--cover-edge) + 16px) 8px;
   }
