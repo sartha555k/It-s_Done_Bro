@@ -175,23 +175,16 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .sidebar-profile .profile-avatar { width: 34px; height: 34px; }
 .profile-avatar { @apply grid place-items-center bg-accent-tint text-accent-strong rounded-full font-bold; flex: 0 0 auto; width: 38px; height: 38px; font-size: 16px; }
 .sidebar-identity strong { @apply whitespace-nowrap overflow-hidden text-ellipsis; }
-.sidebar-identity strong, .reader-identity strong { @apply block; font-size: 14px; }
-.reader-identity strong { @apply wrap-anywhere; }
-.sidebar-identity small, .reader-identity small { @apply block; font-size: 12px; }
+.sidebar-identity strong { @apply block; font-size: 14px; }
+.sidebar-identity small { @apply block; font-size: 12px; }
 .dashboard-nav { @apply grid gap-1; }
 .dashboard-nav a, .sign-out { @apply flex gap-2.5 items-center text-muted; min-height: 42px; border-radius: 7px; padding: 8px 11px; font-size: 14px; font-weight: 650; }
-.dashboard-nav a:hover, .dashboard-nav .dashboard-nav-active, .sign-out:hover { @apply bg-accent-tint text-accent-strong; }
+.dashboard-nav a:hover, .dashboard-nav a[aria-current="page"], .sign-out:hover { @apply bg-accent-tint text-accent-strong; }
 .dashboard-nav svg, .sign-out svg { width: 17px; height: 17px; }
 .sign-out { @apply justify-self-start bg-transparent border-0; }
 .right-sidebar { @apply grid; gap: 13px; }
 .side-panel { @apply bg-transparent border-0 border-t border-solid border-dashboard-rule min-w-0; padding: 13px 0 16px; }
 .side-panel h2 { font: 700 15px/1.3 var(--font-sans); letter-spacing: 0; }
-.reader-identity { @apply flex items-center gap-2.5 min-w-0; margin: 17px 0; }
-.reader-identity > div { @apply min-w-0; }
-.reader-panel .button { @apply justify-between w-full; min-height: 37px; font-size: 13px; }
-.reader-account-link { @apply mt-2; font-size: 12px; }
-:root[data-account-reader] .reader-account-link { @apply hidden; }
-.reader-check-ins { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-dashboard-rule); }
 .check-in-heading { @apply flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1; }
 .check-in-heading h3 { @apply font-sans font-bold; font-size: 13px; letter-spacing: 0; }
 #check-in-streak { @apply text-accent-strong tabular-nums font-bold; font-size: 12px; }
@@ -216,7 +209,6 @@ h1, h2, h3 { @apply font-serif font-normal leading-none; letter-spacing: -.025em
 .bookmark-list a { @apply grid border-t border-solid border-dashboard-rule wrap-anywhere; gap: 3px; padding: 9px 0; font-size: 13px; }
 .bookmark-list a:hover { @apply text-accent; }
 .bookmark-panel .bookmark-list strong { @apply line-clamp-2; }
-.bookmark-panel:target { @apply border-accent; }
 
 .dashboard-hero {
   @apply grid overflow-hidden bg-paper text-ink border border-solid border-dashboard-rule;
@@ -549,13 +541,21 @@ small { @apply text-muted; }
   .header-inner nav { @apply gap-2; font-size: 12px; }
 }
 
-/* The open spread belongs to the stories anchor within the reading room. */
-:root[data-journal-view="feed"]:is([data-book-view], :has(#stories:target)) #main {
+:root:not([data-dashboard-page="bookmarks"]) section[data-dashboard-page="bookmarks"],
+:root:not([data-dashboard-page="about"]) section[data-dashboard-page="about"],
+:root:is([data-dashboard-page="bookmarks"], [data-dashboard-page="about"]) [data-dashboard-page="feed"] {
+  display: none;
+}
+.dashboard-feed .dashboard-info { padding-top: 0; min-height: 0; }
+.dashboard-info h1 { font-size: clamp(44px, 5.5vw, 70px); }
+
+/* Keep the same spread across the reading room pages. */
+:root[data-journal-view="feed"] #main {
   padding: clamp(16px, 2.8vh, 30px) clamp(12px, 4vw, 52px) clamp(22px, 4.5vh, 42px);
   background: radial-gradient(ellipse at 50% 38%, var(--color-paper), #eae5da 90%);
 }
 
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard {
+:root[data-journal-view="feed"] #reading-dashboard {
   --cover-edge: 19px;
   --cover-bottom: 18px;
   --book-sidebar: clamp(220px, 29%, 332px);
@@ -570,8 +570,8 @@ small { @apply text-muted; }
   box-shadow: inset 0 0 0 1px #ffffff30, 0 3px 0 #162550, 0 8px 12px -4px #17264d80, 0 25px 40px -18px #1b264ba1;
 }
 
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard::before,
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard::after {
+:root[data-journal-view="feed"] #reading-dashboard::before,
+:root[data-journal-view="feed"] #reading-dashboard::after {
   @apply absolute pointer-events-none;
   content: "";
   z-index: -1;
@@ -587,34 +587,34 @@ small { @apply text-muted; }
     calc(7px * var(--page-edge-direction)) 13px 6px #080f23a6;
 }
 
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard::before {
+:root[data-journal-view="feed"] #reading-dashboard::before {
   --page-edge-direction: -1;
   inset-inline: var(--cover-edge) calc(100% - var(--book-sidebar));
   border-radius: 8px 13px 2px 8px;
   background: linear-gradient(to right, #ece7dc 0, var(--color-paper) 12px, var(--color-paper) calc(100% - 32px), #ebe5d9 calc(100% - 8px), #cec7b9);
 }
 
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard::after {
+:root[data-journal-view="feed"] #reading-dashboard::after {
   --page-edge-direction: 1;
   inset-inline: var(--book-sidebar) var(--cover-edge);
   border-radius: 13px 8px 8px 2px;
   background: linear-gradient(to right, #cdc6b8, #ece6d9 11px, var(--color-paper) 34px, var(--color-paper) calc(100% - 10px), #ede8de);
 }
 
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-workspace { @apply contents; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .left-sidebar {
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-workspace { @apply contents; }
+:root[data-journal-view="feed"] #reading-dashboard .left-sidebar {
   @apply items-start;
   grid-area: 1 / 1;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   padding: 22px var(--book-padding) 8px calc(var(--cover-edge) + var(--book-padding));
 }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-nav { @apply flex flex-wrap; grid-area: 2 / 1 / auto / 3; gap: 2px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-nav a,
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .sign-out { min-height: 35px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-nav a { gap: 4px; padding: 6px 4px; font-size: 13px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-nav svg { width: 15px; height: 15px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .sign-out {
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-nav { @apply flex flex-wrap; grid-area: 2 / 1 / auto / 3; gap: 2px; }
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-nav a,
+:root[data-journal-view="feed"] #reading-dashboard .sign-out { min-height: 35px; }
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-nav a { gap: 4px; padding: 6px 4px; font-size: 13px; }
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-nav svg { width: 15px; height: 15px; }
+:root[data-journal-view="feed"] #reading-dashboard .sign-out {
   grid-area: 1 / 2;
   align-self: center;
   gap: 5px;
@@ -622,7 +622,7 @@ small { @apply text-muted; }
   font-size: 12px;
   white-space: nowrap;
 }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .right-sidebar {
+:root[data-journal-view="feed"] #reading-dashboard .right-sidebar {
   @apply h-auto min-h-0 self-stretch content-start overflow-y-auto;
   grid-area: 2 / 1;
   grid-template-columns: minmax(0, 1fr);
@@ -631,10 +631,9 @@ small { @apply text-muted; }
   margin-bottom: var(--cover-bottom);
   scrollbar-width: thin;
 }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .side-panel { border: 0; border-top: 1px solid var(--color-rule); padding-block: 12px 8px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .reader-identity { margin-block: 11px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .bookmark-empty { padding-top: 9px; }
-:root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-feed {
+:root[data-journal-view="feed"] #reading-dashboard .side-panel { border: 0; border-top: 1px solid var(--color-rule); padding-block: 12px 8px; }
+:root[data-journal-view="feed"] #reading-dashboard .bookmark-empty { padding-top: 9px; }
+:root[data-journal-view="feed"] #reading-dashboard .dashboard-feed {
   @apply h-auto min-h-0 self-stretch overflow-y-auto;
   grid-area: 1 / 2 / 3;
   margin: 10px var(--cover-edge) var(--cover-bottom) 0;
@@ -644,30 +643,30 @@ small { @apply text-muted; }
 }
 
 @media (max-width: 680px) {
-  :root[data-journal-view="feed"]:is([data-book-view], :has(#stories:target)) #main { @apply overflow-y-auto; scroll-padding-top: 16px; }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard {
+  :root[data-journal-view="feed"] #main { @apply overflow-y-auto; scroll-padding-top: 16px; }
+  :root[data-journal-view="feed"] #reading-dashboard {
     --cover-edge: 11px;
     @apply h-auto;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     padding-block: 10px var(--cover-bottom);
   }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard::before { content: none; }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard::after {
+  :root[data-journal-view="feed"] #reading-dashboard::before { content: none; }
+  :root[data-journal-view="feed"] #reading-dashboard::after {
     inset-inline: var(--cover-edge);
     border-radius: 9px;
     box-shadow: 0 2px 0 1px #dfd3be, 0 4px 0 2px #b9aa96, 0 6px 0 3px #e8dcc8, 0 8px 0 4px #a69783, 0 11px 5px #080f23a6;
   }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard .left-sidebar {
+  :root[data-journal-view="feed"] #reading-dashboard .left-sidebar {
     padding: 12px calc(var(--cover-edge) + 16px) 8px;
   }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard .right-sidebar {
+  :root[data-journal-view="feed"] #reading-dashboard .right-sidebar {
     @apply h-auto overflow-visible;
     grid-area: 2 / 1;
     padding: 0 calc(var(--cover-edge) + 16px) 10px;
     margin: 0;
   }
-  :root:is([data-book-view], :has(#stories:target)) #reading-dashboard .dashboard-feed {
+  :root[data-journal-view="feed"] #reading-dashboard .dashboard-feed {
     @apply overflow-visible;
     grid-area: 3 / 1;
     border-top: 1px solid var(--color-rule);
