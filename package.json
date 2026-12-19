@@ -6,7 +6,8 @@
   "scripts": {
     "build": "next build --webpack",
     "dev": "next dev --webpack --hostname 127.0.0.1 --port 4173",
-    "start": "next start"
+    "start": "next start",
+    "invite-admin": "node scripts/invite-admin.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

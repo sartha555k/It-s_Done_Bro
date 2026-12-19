@@ -2,13 +2,13 @@ import SiteFrame from '../components/site-frame.jsx';
 import JournalAbout from '../components/journal-about.jsx';
 import StoryOpinion, { OpinionVotes } from '../components/story-opinion.jsx';
 import { BookmarkButton, Brand, Icon, StoryDate, StoryImage, Topic } from '../components/journal-ui.jsx';
-import { stories, topics } from '../stories.mjs';
+import { topics } from '../stories.mjs';
+import { listJournalStories } from '../lib/journal-studio.mjs';
 import { storyPath, usernamePattern } from '../lib/journal.mjs';
 import { journalMetadata } from '../lib/metadata.mjs';
 import { journalBookPositionScript } from '../lib/journal-entry.mjs';
 
 export const metadata = journalMetadata();
-const featured = stories[0];
 
 function StoryCard({ story, preview = false }) {
   return (
@@ -33,7 +33,7 @@ function StoryCard({ story, preview = false }) {
   );
 }
 
-function Login() {
+function Login({ stories }) {
   return (
     <section className="login-page" id="demo-login" aria-labelledby="login-title">
       <div className="login-form-side">
@@ -84,11 +84,13 @@ function Login() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const stories = await listJournalStories();
+  const featured = stories[0];
   return (
     <SiteFrame active="journal" homePage>
       <main id="main">
-        <Login />
+        <Login stories={stories.slice(0, 4)} />
         <div className="frame dashboard" id="reading-dashboard">
           <aside className="left-sidebar" aria-label="Reading room navigation">
             <button className="sidebar-profile" type="button" data-open-profile>

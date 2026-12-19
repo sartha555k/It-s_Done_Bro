@@ -15,7 +15,17 @@ Open [reader sign-in](http://127.0.0.1:4173/#sign-in). Create an account with a 
 
 Before the database is connected, the Next.js server saves password hashes and session records in the gitignored `.journal-data/` directory. Set `JOURNAL_DATA_DIR` to an absolute path to use a different writable directory. This storage is intended for local development with a single server instance. Sessions expire after seven days and are revoked on sign-out.
 
-Open the [editor preview](http://127.0.0.1:4173/studio/?demo=owner) to create a draft, publish a local preview, or generate a one-time writer invitation. Open the invitation URL in another tab of the same browser to test the contributor experience. The editor preview switch and invitations simulate the workflow. Production publishing and invitations need server-side authentication and authorization.
+## Invite the first admin
+
+Create a normal reader account, then run this from the server workspace with that account's username and the same `JOURNAL_DATA_DIR` as the app.
+
+```sh
+npm run invite-admin -- ReaderUsername
+```
+
+Sign in with the invited reader account and paste the code into [Writer access](http://127.0.0.1:4173/studio/). Each code works once and expires after 48 hours. After accepting it, the admin can save a private draft, publish a public story, and invite other existing readers as admins. Public reader registration grants reader access.
+
+Drafts, published stories, and admin grants are saved in the same server data directory. Published stories appear on the feed and have public article URLs. Stories use an existing cover based on their topic.
 
 ## Build for deployment
 
@@ -26,4 +36,4 @@ npm start
 
 Run the build with a Next.js server so the reader account endpoints are available. Set `SITE_URL` to the public HTTPS origin so social crawlers get absolute article and image URLs. The site includes article-specific Open Graph and X metadata and matching downloadable 1200 × 630 JPEG cards. Link previews can be checked on the sharing platforms once the site has a public URL.
 
-To add a public story, update `stories.mjs` and place its cover and share card in `public/images/`. Rebuild to publish the article HTML.
+Bundled sample stories are defined in `stories.mjs` with covers and share cards in `public/images/`.

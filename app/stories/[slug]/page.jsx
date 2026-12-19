@@ -3,17 +3,11 @@ import SiteFrame from '../../../components/site-frame.jsx';
 import Discussion from '../../../components/discussion.jsx';
 import StoryOpinion from '../../../components/story-opinion.jsx';
 import { Icon, StoryDate, StoryImage, Topic } from '../../../components/journal-ui.jsx';
-import { stories } from '../../../stories.mjs';
+import { listJournalStories } from '../../../lib/journal-studio.mjs';
 import { storyPath } from '../../../lib/journal.mjs';
 import { journalMetadata } from '../../../lib/metadata.mjs';
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return stories.map(({ slug }) => ({ slug }));
-}
-
-async function getStory(params) {
+async function getStory(params, stories) {
   const { slug } = await params;
   const story = stories.find(item => item.slug === slug);
   if (!story) notFound();
@@ -21,7 +15,7 @@ async function getStory(params) {
 }
 
 export async function generateMetadata({ params }) {
-  const story = await getStory(params);
+  const story = await getStory(params, await listJournalStories());
   return journalMetadata({ path: storyPath(story), story });
 }
 
@@ -30,7 +24,9 @@ function StoryMeta({ story }) {
 }
 
 export default async function StoryPage({ params }) {
-  const story = await getStory(params);
+  const stories = await listJournalStories();
+  const story = await getStory(params, stories);
+  const hasContents = story.body.some(([heading]) => Boolean(heading));
   const position = stories.indexOf(story);
   const previous = stories[position - 1];
   const next = stories[position + 1];
@@ -50,19 +46,19 @@ export default async function StoryPage({ params }) {
             </header>
             <div className="article-cover"><StoryImage story={story} eager /></div>
             <div className="article-reading">
-              <nav className="article-contents" aria-labelledby="article-contents-title">
+              {hasContents && <nav className="article-contents" aria-labelledby="article-contents-title">
                 <h2 id="article-contents-title">In this story</h2>
                 <ul>
                   {story.body.map(([heading], index) => (
-                    <li key={heading}><a href={`#section-${index + 1}`}>{heading}</a></li>
+                    heading && <li key={heading}><a href={`#section-${index + 1}`}>{heading}</a></li>
                   ))}
                 </ul>
-              </nav>
+              </nav>}
               <div className="article-body">
                 {story.body.map(([heading, ...paragraphs], index) => (
                   <section key={heading} id={`section-${index + 1}`}>
-                    <h2>{heading}</h2>
-                    {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                    {heading && <h2>{heading}</h2>}
+                    {paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
                   </section>
                 ))}
               </div>
